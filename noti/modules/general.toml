@@ -1,0 +1,6 @@
+font = "JetBrainsMono Nerd Font"
+width = 200
+height = 100
+gap = 20
+offset = [20, 20]
+limit = 6

@@ -1,0 +1,18 @@
+[general]
+font = "JetBrainsMono Nerd Font"
+width = 400
+height = 200
+gap = 20
+offset = [20, 20]
+limit = 6
+idle_threshold = "10s"
+
+[display]
+padding = 10
+markup = true
+
+[display.text]
+wrap = true
+justification = "middle"
+margin = 5
+font_size = 20
