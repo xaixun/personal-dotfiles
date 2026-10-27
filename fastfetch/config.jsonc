@@ -1,0 +1,89 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+  "logo": {
+    "type": "kitty",
+    "source": "/home/hibi/Pictures/Art/fastfetch1.png",
+    "width": 27,
+    "height": 12,
+    "padding": {
+      "top": 4,
+      "bottom": 4,
+      "left": 8,
+      "right": 12,
+    }
+  },
+  "display": {
+      "separator": " ",
+  },
+  "modules": [
+    {
+      "type":"datetime",
+      "key":"                   ",
+    },
+    "break",
+    {
+      "type": "custom",
+      "format":"              \u001b[90m┌─────────────Root─────────────┐",
+    },
+    {
+      "type":"title",
+      "key":"                ",
+    },
+    {
+      "type":"os",
+      "key":"              └ └  ",
+    },
+    {
+      "type":"custom",
+      "format":"              \u001b[90m└──────────────┬┬──────────────┘",
+    },
+    {
+      "type":"custom",
+      "format":"                             \u001b[90m││",
+    },
+    {
+      "type": "custom",
+      "format":"\u001b[90m┌────────────────────────────┴┴────────────────────────────┐",
+    },
+    {
+      "type":"packages",
+      "key": "󰏓  "
+    },
+    {
+      "type":"memory",
+      "key":"│ ├ 󰍛 ",
+    },
+    {
+      "type":"disk",
+      "key":"│ ├  ",
+    },
+    {
+      "type":"battery",
+      "key":"└ └ 󰁹 ",
+    },
+    {
+      "type":"custom",
+      "format":"\u001b[90m└──────────────────────────────────────────────────────────┘",
+    },
+    {
+      "type":"custom",
+      "format":"\u001b[90m",
+    },
+    {
+      "type":"custom",
+      "format":"\u001b[90;3m It is that ultimate principle by which the many, which are",
+    },
+    {
+      "type":"custom",
+      "format":"\u001b[90;3m the universe disjunctively, become the one actual occasion,",
+    },
+        {
+      "type":"custom",
+      "format":"\u001b[90;3m which is the universe conjunctively.",
+    },
+    {
+      "type":"custom",
+      "format":"\u001b[90m                                                           ",
+    },
+  ]
+}
