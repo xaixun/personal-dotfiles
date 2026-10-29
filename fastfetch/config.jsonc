@@ -16,6 +16,27 @@
       "separator": " ",
   },
   "modules": [
+    "break",
+    {
+      "type":"custom",
+      "format":"\u001b[90m",
+    },
+    {
+      "type":"custom",
+      "format":"\u001b[90;3m It is that ultimate principle by which the many, which are",
+    },
+    {
+      "type":"custom",
+      "format":"\u001b[90;3m the universe disjunctively, become the one actual occasion,",
+    },
+    {
+      "type":"custom",
+      "format":"\u001b[90;3m which is the universe conjunctively.",
+    },
+    {
+      "type":"custom",
+      "format":"\u001b[90m                                                           ",
+    },
     {
       "key": "\u001b[37m╭───────────╮",
       "type": "custom"
@@ -75,27 +96,6 @@
     {
       "key": "\u001b[37m╰───────────╯",
       "type": "custom"
-    },
-    "break",
-    {
-      "type":"custom",
-      "format":"\u001b[90m",
-    },
-    {
-      "type":"custom",
-      "format":"\u001b[90;3m It is that ultimate principle by which the many, which are",
-    },
-    {
-      "type":"custom",
-      "format":"\u001b[90;3m the universe disjunctively, become the one actual occasion,",
-    },
-        {
-      "type":"custom",
-      "format":"\u001b[90;3m which is the universe conjunctively.",
-    },
-    {
-      "type":"custom",
-      "format":"\u001b[90m                                                           ",
     },
   ]
 }
