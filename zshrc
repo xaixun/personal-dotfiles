@@ -1,4 +1,5 @@
-/home/hibi/Dotfiles/fastfetch/configrandom.sh
+# /home/hibi/Dotfiles/fastfetch/configrandom.sh
+/home/hibi/Dotfiles/fastfetch/CONFIGGEN.sh
 
 # Ensure XDG_RUNTIME_DIR exists and has the correct permissions
 if [ -z "$XDG_RUNTIME_DIR" ]; then
@@ -200,10 +201,11 @@ export XDG_RUNTIME_DIR=/run/user/$(id -u)
 alias roblox='org.vinegarhq.Sober & disown'
 alias grow='cbonsai -S --time=0.05 -L 50'
 alias steno='plover & disown'
-alias fs='fastfetch'
+alias fs='/home/hibi/Dotfiles/fastfetch/CONFIGGEN.sh'
 alias img='viu'
 alias svsc="sigye"
 alias nk='nvim ~/.config/kitty/kitty.conf'
+alias checktime='tty-clock -c -S -t -B -C 7'
 
 source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
 
