@@ -12,6 +12,7 @@ x="REPLACE THIS PART!"
 y="REPLACE THIS! 1"
 z="REPLACE THIS! 2"
 v="REPLACE THIS! 3"
+V="REPLACE THIS! 4"
 
 # Substitution Arrays
 # This variable points to the assets directory of fastfetch dotfiles,
@@ -68,6 +69,19 @@ d=("which is the universe conjunctively."
   "and like books that are written in a very fragile tongue."
   "vary, its duration would cease to flow."
   "tests him, he hardens him, he fits him for his own service"
+  "something"
+  "something"
+  "something"
+  "something"
+  "something"
+  "something"
+  "something"
+  "something")
+
+e=("something"
+  " "
+  " "
+  " "
   "something"
   "something"
   "something"
