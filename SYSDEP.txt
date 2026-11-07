@@ -1,0 +1,28 @@
+ARCH PREREQUISITES
+linux
+base
+linux-firmware
+linux-headers
+linux-zen
+linux-zen-headers
+base-devel
+zsh
+nvim
+efibootmgr
+grub / limine 
+kitty
+konsole
+zip
+unzip
+unrar
+7zip
+
+PREREQUISITES FOR AUDIO 
+base-devel
+sof-firmware
+wireplumber
+pipewire
+pipewire-audio
+pipewire-pulse
+alsa-utils
+wiremix (optional)
