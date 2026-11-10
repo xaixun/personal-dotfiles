@@ -85,6 +85,11 @@ IFS= read -r -d '' text <<'EOF' || true
       "type": "terminal"
     },
     {
+      "key": "\u001b[90;3m│{#keys} \u001b[37m editor{#keys}  \u001b[90;3m│",
+      "type": "command",
+      "text": "nvim --version | head -1"
+    },
+    {
       "key": "\u001b[90;3m│{#keys} \u001b[37m shell{#keys}   \u001b[90;3m│",
       "type": "shell"
     },
@@ -95,10 +100,6 @@ IFS= read -r -d '' text <<'EOF' || true
     {
       "key": "\u001b[90;3m│{#keys} \u001b[37m memory{#keys}  \u001b[90;3m│",
       "type": "memory"
-    },
-    {
-      "key": "\u001b[90;3m│{#keys} \u001b[37m󰥔 time{#keys}    \u001b[90;3m│",
-      "type": "datetime"
     },
     {
       "key": "\u001b[90;3m╰───────────╯",

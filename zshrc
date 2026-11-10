@@ -154,7 +154,10 @@ export PATH=$PATH:/usr/local/go
 export GOROOT=/usr/lib/go
 export HDATA=/home/DATA
 export GOPATH=$HOME/APPS/go/
-export PYTHONPATH=$HOME/.local/share/krita/python_packages:$PYTHONPATH 
+export PYTHONPATH=$HOME/.local/share/krita/python_packages:$PYTHONPATH
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+
+alias db="/home/hibi/Dotfiles/mango/scripts/db.sh"
 alias s='sudo'
 alias ls='ls --color=auto'
 alias rm='sudo rm -i'
@@ -202,16 +205,13 @@ alias xihaonayo!='poweroff'
 alias nikinxiyo!='reboot'
 alias dc='discord & disown'
 alias music='sidra & disown'
-alias loc='sudo updatedb && locate'
-export XDG_RUNTIME_DIR=/run/user/$(id -u)
-alias roblox='org.vinegarhq.Sober & disown'
+alias loc='locate & sudo updatedb & disown'
 alias grow='cbonsai -S --time=0.05 -L 50'
 alias steno='plover & disown'
-alias fs='/home/hibi/Dotfiles/fastfetch/CONFIGGEN.sh'
-alias img='viu'
 alias svsc="sigye"
 alias nk='nvim ~/.config/kitty/kitty.conf'
 alias checktime='tty-clock -c -S -t -B -C 7'
+alias tldrupdate="tldr --update"
 
 source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
 
@@ -220,7 +220,6 @@ source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-alias tldrupdate="tldr --update"
 
 # Go paths
 [ -d ~/go ] && export GOPATH=$HOME/go

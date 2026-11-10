@@ -47,22 +47,21 @@ hl.bind(
 	hl.dsp.exec_cmd("/home/hibi/Dotfiles/mango/scripts/screenshot/fullscreen.sh 222")
 )
 
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind("CTRL + SHIFT + SPACE", hl.dsp.window.float({ action = "toggle" }))
 hl.bind("SUPER + SPACE", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
 
 -- Move focus with mainMod + arrow keys
-hl.bind("ALT + left", hl.dsp.focus({ direction = "left" }))
-hl.bind("ALT + right", hl.dsp.focus({ direction = "right" }))
-hl.bind("ALT + up", hl.dsp.focus({ direction = "up" }))
-hl.bind("ALT + down", hl.dsp.focus({ direction = "down" }))
+hl.bind("ALT + h", hl.dsp.focus({ direction = "left" }))
+hl.bind("ALT + l", hl.dsp.focus({ direction = "right" }))
+hl.bind("ALT + k", hl.dsp.focus({ direction = "up" }))
+hl.bind("ALT + j", hl.dsp.focus({ direction = "down" }))
 
-hl.bind("ALT + SHIFT + left", hl.dsp.window.move({ direction = "left" }))
-hl.bind("ALT + SHIFT + right", hl.dsp.window.move({ direction = "right" }))
-hl.bind("ALT + SHIFT + up", hl.dsp.window.move({ direction = "up" }))
-hl.bind("ALT + SHIFT + down", hl.dsp.window.move({ direction = "down" }))
+hl.bind("ALT + SHIFT + h", hl.dsp.window.move({ direction = "left" }))
+hl.bind("ALT + SHIFT + l", hl.dsp.window.move({ direction = "right" }))
+hl.bind("ALT + SHIFT + k", hl.dsp.window.move({ direction = "up" }))
+hl.bind("ALT + SHIFT + j", hl.dsp.window.move({ direction = "down" }))
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
@@ -76,6 +75,8 @@ end
 hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
+hl.bind("CTRL + SHIFT + f", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+hl.bind("CTRL + SHIFT + a", hl.dsp.window.fullscreen({ mode = "maximized" }))
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
