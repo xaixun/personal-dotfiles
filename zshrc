@@ -161,6 +161,7 @@ alias db="/home/hibi/Dotfiles/mango/scripts/db.sh"
 alias s='sudo'
 alias ls='ls --color=auto'
 alias rm='sudo rm -i'
+alias rma='sudo rm'
 alias rmd='sudo rm -rf'
 alias mkpdir='mkdir -p'
 alias lsblk='lsblk -n'
@@ -212,6 +213,7 @@ alias svsc="sigye"
 alias nk='nvim ~/.config/kitty/kitty.conf'
 alias checktime='tty-clock -c -S -t -B -C 7'
 alias tldrupdate="tldr --update"
+alias obs="__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia obs"
 
 source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
 
