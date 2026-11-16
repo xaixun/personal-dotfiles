@@ -1,5 +1,8 @@
-# /home/hibi/Dotfiles/fastfetch/configrandom.sh
+# Uncomment this script to enable randomized fastfetch headers
 /home/hibi/Dotfiles/fastfetch/CONFIGGEN.sh
+
+# Uncomoment this script to enable randomized fastfetch characters with no system info
+# /home/hibi/Dotfiles/Scripts/chafa.sh
 
 # Ensure XDG_RUNTIME_DIR exists and has the correct permissions
 if [ -z "$XDG_RUNTIME_DIR" ]; then
@@ -93,10 +96,20 @@ COMPLETION_WAITING_DOTS="true"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git zsh-syntax-highlighting)
-plugins=(git zsh-autosuggestions)
+export EDITOR=nvim # Uses nvim instead of vim for vi-mode plugin
+ plugins=(git zsh-syntax-highlighting zsh-autosuggestions colored-man-pages vi-mode)
 
 source $ZSH/oh-my-zsh.sh
+
+VI_MODE_RESET_PROMPT_ON_MODE_CHANGE=true
+VI_MODE_SET_CURSOR=true
+PROMPT="$PROMPT\$(vi_mode_prompt_info)"
+RPROMPT="\$(vi_mode_prompt_info)$RPROMPT"
+# Vim-plugin Cursors
+VI_MODE_CURSOR_NORMAL=2
+VI_MODE_CURSOR_VISUAL=6
+VI_MODE_CURSOR_INSERT=6
+VI_MODE_CURSOR_OPPEND=0
 
 # User configuration
 
@@ -156,13 +169,15 @@ export HDATA=/home/DATA
 export GOPATH=$HOME/APPS/go/
 export PYTHONPATH=$HOME/.local/share/krita/python_packages:$PYTHONPATH
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
+export XDG_MUSIC_DIR=/home/hibi/Music/
 
 alias db="/home/hibi/Dotfiles/mango/scripts/db.sh"
 alias s='sudo'
 alias ls='ls --color=auto'
-alias rm='sudo rm -i'
-alias rma='sudo rm'
-alias rmd='sudo rm -rf'
+alias rm='rm -i'
+alias rma='rm'
+alias rmd='rm -irf'
+alias rmad='rm -rf'
 alias mkpdir='mkdir -p'
 alias lsblk='lsblk -n'
 alias cprr='cp -r'
@@ -172,7 +187,7 @@ alias dots='cd /home/hibi/Dotfiles/'
 alias docs='cd /home/hibi/Documents/'
 alias downs='cd /home/hibi/Downloads/'
 alias grep='grep --color=auto'
-alias ytdlpvenv='source /home/hibi/yt-dlp-venv/bin/activate'
+alias yt-dlp1='source /home/hibi/yt-dlp-venv/bin/activate'
 alias 1='sudo pacman -Syu'
 alias 1a='sudo pacman -Syu && yay -Syu && flatpak update'
 alias 2='sudo pacman -S'
@@ -195,7 +210,7 @@ alias Yqdtq='yay -Qdtq'
 alias Yqenq='yay -Qenq'
 alias gc='git clone'
 alias gp='git pull'
-alias git-push='/home/hibi/Documents/Scripts/git-push.sh'
+alias git-push='/home/hibi/Dotfiles/Scripts/git-push.sh'
 alias binsrch='ls /usr/bin | grep'
 alias b='zen-browser & disown'
 alias wallhaven='zen-browser wallhaven.cc'
@@ -206,7 +221,7 @@ alias xihaonayo!='poweroff'
 alias nikinxiyo!='reboot'
 alias dc='discord & disown'
 alias music='sidra & disown'
-alias loc='locate & sudo updatedb & disown'
+alias loc='sudo updatedb && locate'
 alias grow='cbonsai -S --time=0.05 -L 50'
 alias steno='plover & disown'
 alias svsc="sigye"
@@ -214,10 +229,9 @@ alias nk='nvim ~/.config/kitty/kitty.conf'
 alias checktime='tty-clock -c -S -t -B -C 7'
 alias tldrupdate="tldr --update"
 alias obs="__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia obs"
+alias zshvictrl="/home/hibi/Dotfiles/Scripts/db.sh zshvictrl"
 
 source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
-
-
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh

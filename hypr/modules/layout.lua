@@ -16,12 +16,6 @@
 --     rounding    = 0,
 -- })
 
-hl.config({
-	general = {
-		layout = "scrolling",
-	},
-})
-
 -- See https://wiki.hypr.land/configuring/layouts/dwindle-layout/ for more
 hl.config({
 	dwindle = {

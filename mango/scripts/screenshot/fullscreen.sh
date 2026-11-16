@@ -1,20 +1,21 @@
 #!/usr/bin/bash
 a="${1:-"1"}"
 SCRDIR=/home/hibi/Pictures/Screenshots/$(date +%Y%m%d%H%M%S).png
+AL="fuzzel --dmenu --hide-prompt --mesg=monitor -w 7 -l 3"
 
 case "$a" in
 1)
-  MONITOR=$(wlr-randr | grep -E '^[A-Za-z0-9_-]+' | awk '{ print $1 }' | fuzzel --dmenu) &&
+  MONITOR=$(wlr-randr | grep -E '^[A-Za-z0-9_-]+' | awk '{ print $1 }' | $AL) &&
     sleep .4
   grim -o $MONITOR $SCRDIR
   ;;
 11)
-  MONITOR=$(wlr-randr | grep -E '^[A-Za-z0-9_-]+' | awk '{ print $1 }' | fuzzel --dmenu) &&
+  MONITOR=$(wlr-randr | grep -E '^[A-Za-z0-9_-]+' | awk '{ print $1 }' | $AL) &&
     sleep .4
   grim -o $MONITOR - | wl-copy
   ;;
 111)
-  MONITOR=$(wlr-randr | grep -E '^[A-Za-z0-9_-]+' | awk '{ print $1 }' | fuzzel --dmenu) &&
+  MONITOR=$(wlr-randr | grep -E '^[A-Za-z0-9_-]+' | awk '{ print $1 }' | $AL) &&
     sleep .4
   grim -o $MONITOR - | satty --filename -
   ;;

@@ -1,6 +1,6 @@
 local terminal = "kitty"
 local fileManager = "nautilus"
-local menu = "fuzzel"
+local menu = "fuzzel --hide-prompt"
 
 ---------------------
 ---- KEYBINDINGS ----
@@ -53,10 +53,10 @@ hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
 
 -- Move focus with mainMod + arrow keys
-hl.bind("ALT + h", hl.dsp.focus({ direction = "left" }))
-hl.bind("ALT + l", hl.dsp.focus({ direction = "right" }))
-hl.bind("ALT + k", hl.dsp.focus({ direction = "up" }))
-hl.bind("ALT + j", hl.dsp.focus({ direction = "down" }))
+hl.bind("ALT + CTRL + SHIFT + h", hl.dsp.focus({ direction = "left" }))
+hl.bind("ALT + CTRL + SHIFT + l", hl.dsp.focus({ direction = "right" }))
+hl.bind("ALT + CTRL + SHIFT + k", hl.dsp.focus({ direction = "up" }))
+hl.bind("ALT + CTRL + SHIFT + j", hl.dsp.focus({ direction = "down" }))
 
 hl.bind("ALT + SHIFT + h", hl.dsp.window.move({ direction = "left" }))
 hl.bind("ALT + SHIFT + l", hl.dsp.window.move({ direction = "right" }))

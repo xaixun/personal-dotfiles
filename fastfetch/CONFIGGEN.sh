@@ -85,13 +85,21 @@ IFS= read -r -d '' text <<'EOF' || true
       "type": "terminal"
     },
     {
-      "key": "\u001b[90;3m│{#keys} \u001b[37m editor{#keys}  \u001b[90;3m│",
+      "key": "\u001b[90;3m│{#keys} \u001b[37m editor{#keys}  \u001b[90;3m│",
       "type": "command",
       "text": "nvim --version | head -1"
     },
     {
       "key": "\u001b[90;3m│{#keys} \u001b[37m shell{#keys}   \u001b[90;3m│",
       "type": "shell"
+    },
+    {
+      "key": "\u001b[90;3m│{#keys} \u001b[37m󰁹 battery{#keys} \u001b[90;3m│",
+      "type": "battery"
+    },
+    {
+      "key": "\u001b[90;3m│{#keys} \u001b[37m pkg{#keys}     \u001b[90;3m│",
+      "type": "packages"
     },
     {
       "key": "\u001b[90;3m│{#keys} \u001b[37m󰉉 disk{#keys}    \u001b[90;3m│",
