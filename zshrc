@@ -167,13 +167,14 @@ export PATH=$PATH:/usr/local/go
 export GOROOT=/usr/lib/go
 export HDATA=/home/DATA
 export GOPATH=$HOME/APPS/go/
+export GOPATH=$HOME/APPS/artcraft/
 export PYTHONPATH=$HOME/.local/share/krita/python_packages:$PYTHONPATH
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
 export XDG_MUSIC_DIR=/home/hibi/Music/
 
 alias db="/home/hibi/Dotfiles/mango/scripts/db.sh"
 alias s='sudo'
-alias ls='ls --color=auto'
+alias ls="ls --color=auto"
 alias rm='rm -i'
 alias rma='rm'
 alias rmd='rm -irf'
@@ -210,7 +211,6 @@ alias Yqdtq='yay -Qdtq'
 alias Yqenq='yay -Qenq'
 alias gc='git clone'
 alias gp='git pull'
-alias git-push='/home/hibi/Dotfiles/Scripts/git-push.sh'
 alias binsrch='ls /usr/bin | grep'
 alias b='zen-browser & disown'
 alias wallhaven='zen-browser wallhaven.cc'
@@ -229,12 +229,85 @@ alias nk='nvim ~/.config/kitty/kitty.conf'
 alias checktime='tty-clock -c -S -t -B -C 7'
 alias tldrupdate="tldr --update"
 alias obs="__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia obs"
-alias zshvictrl="/home/hibi/Dotfiles/Scripts/db.sh zshvictrl"
+alias dlplst="yt-dlp --extract-audio --audio-format mp3 --embed-metadata --embed-thumbnail --embed-info-json --audio-quality 0"
+alias dlvid="yt-dlp --embed-metadata --embed-thumbnail --embed-info-json --audio-quality 0"
 
 source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
+# Custom Functions
+c() {
+  cd -- $1 && ls
+}
+
+victrl() {
+IFS= read -r -d '' text <<'EOF'
+!! VIM ZSH PLUGIN CONTROLS !! 
+
+Invariants
+
+    [count]  : Quantity of something
+    {motion} : Visual selection
+    {char}   : Character, symbol
+    Normal Mode: ESC, CTRL + [
+
+Movement Keys (normal mode)
+
+    $ : Move to the end of the line
+    ^ : Move to the first non-black character of the line
+    0 : Move to the first character of the line
+    w : Move forward [count] of word(s) forward
+    e : Move forward to the end of a word(s) [count]
+    b : Move [count] word(s) backwards
+
+Insertion Modes
+
+    Insert Mode : i (before the cursor)
+                  I (before the first character in the line)
+    Append Mode : a (after the cursor)
+                  A (at the end of the line)
+    Insert Line : o (insert line below the current line)
+                  O (insert line above the current line)
+    Replace mode: R (Replace characters next to the cursor)
+
+Deletion and Insert
+
+    While in Insert Mode
+    
+        CTRL + H : Delete character before the cursor
+        CTRL + W : Delete word before the cursor
+
+    While in Normal Mode
+
+        d{motion} : Delete text selected under {motion}
+        dd        : Delete line
+        D         : Delete characters under the cursor until the end of the line
+        c{motion} : d{motion} then begin insert
+        cc        : dd then begin insert
+        C         : D then begin insert
+        y{motion} : Copy selected under {motion} to clipboard
+        P         : Paste clipboard content before the cursor
+        p         : Paste clipboard content after the cursor
+        r{char}   : Replace the character to the right of the cursor with {char}
+        x[count]  : Delete [count] characters under and after the cursor
+        X[count]  : Delete [count] characters before the cursor
+
+  For more information, visit:
+    https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/vi-mode
+EOF
+  printf '%s\n' "$text"
+}
+
+git-push() {
+  echo "Updating Github Repo"
+  sleep 1 &&
+  git add . &&
+  git commit -m "new commit" &&
+  git push -u origin main &&
+  echo "done"
+}
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
 
 
 # Go paths
