@@ -1,0 +1,40 @@
+1) Continue learning QML, and Rust to transition to Quickshell.
+   Do formulate an objective with regards to what kind of Quickshell
+   configuration you would like to achieve, it has to be tailored to
+   your needs andd not ideological fluff the linux ricing community
+   has to offer.
+
+   Here are some useful sources:
+   https://doc.qt.io/qt-6/qml-tutorial.html
+   https://rust-lang.org
+   
+2) Configure Notify.
+   As of present, it is just a white box with some text, and it looks
+   pretty ugly to work with.
+
+   Github page:
+   https://github.com/noti-rs/noti
+
+3) Graduate from fuzzel (optional)
+   It might just be me, though I think fuzzel is a good starter to the app launcher space,
+   though I do not think it could take me far knowing that I have to consistently make more 
+   .desktop files which can be a inconvenience to the process. I could make a script, but what
+   is the point? I would rather have it look through my $PATH variable instead.
+
+   Good candidates:
+   Quickshell (General objective)
+   Wofi
+
+4) Find / build a wallpaper selector that does not use the app launcher.
+   The previous wallpaper selector was nice, though it felt wrong for the things I want it to do.
+   It would be a good idea to experiment with QtQuick.multimedia or something, I read that somewhere.
+
+---------- Experimental notes ----------
+
+1) I think it would be cool to implement a basic theming system using the app
+   launcher and a few select themes. The coloring should match:
+
+   App launcher selection color
+   Terminal colors
+   Wallpaper
+   The ui shell (if you even have one)

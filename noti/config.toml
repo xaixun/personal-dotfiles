@@ -5,7 +5,7 @@ height = 200
 gap = 20
 offset = [20, 20]
 limit = 6
-idle_threshold = "10s"
+idle_threshold = "2s"
 
 [display]
 padding = 10

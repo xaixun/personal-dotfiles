@@ -1,6 +1,9 @@
+
 # Uncomment this script to enable randomized fastfetch headers
 /home/hibi/Dotfiles/fastfetch/CONFIGGEN.sh
-
+echo 
+echo "Current Directory" 
+ls --color=auto
 # Uncomoment this script to enable randomized fastfetch characters with no system info
 # /home/hibi/Dotfiles/Scripts/chafa.sh
 
@@ -236,6 +239,16 @@ source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
 # Custom Functions
 c() {
   cd -- $1 && ls
+}
+
+mc() {
+  mv -- $1 $2 &&
+    cd -- $2 &&
+    ls
+}
+m() {
+  mv -- $1 $2 &&
+    ls --color=auto $2
 }
 
 victrl() {
