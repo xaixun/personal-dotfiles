@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+
+# This is a modified copy of the main script file,
+# which confirms whether you want to delete the entry
+# relative to the initial remove selection variable.
+
+trap cleanup EXIT
+trap 'exit 130' INT
+
+# Temporary files and the general array
+rTMP1=$(mktemp)
+echo ">> DEBUG_TMP : $rTMP1" # This holds directories
+rTMP2=$(mktemp)
+echo ">> DEBUG_TMP : $rTMP2" # This holds basenames, then the number of lines afterwards
+rTMP3=$(mktemp)
+echo ">> DEBUG_TMP : $rTMP3" # This holds matching entries
+TMP+=("$rTMP1"
+  "$rTMP2"
+  "$rTMP3")
+echo "${TMP[@]}"
+
+cleanup() {
+  echo ">> DEBUG_TMP : ${TMP[@]}"
+  rm -f "${TMP[@]}"
+  echo "!! DEBUG_TMP_RM !!"
+  ls /tmp/
+}
+RMSEL=$(echo -e "folder\nentry\nexit" | fuzzel --dmenu --hide-prompt --mesg="Remove" -w 12 -l 3)
+if ! [[ -n $RMSEL ]]; then
+  exit 1
+elif [[ $RMSEL = "exit" ]]; then
+  /home/hibi/Dotfiles/Scripts/menu/main &
+  exit
+fi
+echo ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> $RMSEL"
+
+# '*/menu/main' --> type f $3i
+# '*/menu/' --> type d $4
+find_dir() {
+  case $RMSEL in
+  folder)
+    echo "Return" >"$rTMP1"
+    find "$1" -maxdepth 1 -type d -not -path "$3" -print >>"$rTMP1"
+    ;;
+  entry)
+    echo "Return" >"$rTMP1"
+    find "$1" -maxdepth 1 -type d -not -path "$3" -print >>"$rTMP1"
+    find "$1" -maxdepth 1 -type f -not -path "$4" -print >>"$rTMP1"
+    ;;
+  esac
+  echo "$(cat "$rTMP1")"
+  basename -a $(cat "$rTMP1") >"$rTMP2"
+  echo "$(cat "$rTMP2")"
+  LINE=$(wc -l <"$rTMP2")
+}
+sel() {
+  AL="fuzzel --dmenu --hide-prompt --mesg="Remove" -w 12 -l "$LINE""
+  SEL="$(cat "$rTMP2" | $AL)"
+  if ! [[ -n "$SEL" ]]; then
+    exit 1
+  elif [[ $SEL = "Return" ]]; then
+    /home/hibi/Dotfiles/Scripts/menu/main &
+    exit 0
+  fi
+  echo ">> DEBUG_SELECTION : $SEL"
+  ae=$(find /home/hibi/Dotfiles/Scripts/menu/ -name $SEL)
+  echo ">> DEBUG_ae $ae"
+}
+comf() {
+  COMF=$(echo -e "yes\nno\nexit" | fuzzel --dmenu --hide-prompt --mesg="Remove" -w 12 -l 3)
+  echo ">> DEBUG_COMF = $COMF"
+  if [[ $COMF = "exit" ]]; then
+    echo "!! EXITING !!"
+    exit 0
+  fi
+}
+file() {
+  FILE=$(find $ae -maxdepth 2 -type f -print -quit)
+  echo ">> DEBUG_FILE : $FILE"
+}
+dir() {
+  FILE=$(find $ae -maxdepth 2 -type d -print -quit)
+  echo ">> DEBUG_FILE : $FILE"
+}
+match() {
+  MATCH=$(grep --max-count 1 "$SEL" "$rTMP1")
+  echo ">> DEBUG_MATCH : $MATCH"
+}
+
+#copy this for stage two, and change the directories to $MATCH
+stage_one() {
+  find_dir /home/hibi/Dotfiles/Scripts/menu/ $RMSEL '*/menu/' '*/menu/main'
+  sel
+  comf
+  case $RMSEL in
+  folder)
+    case $COMF in
+    yes)
+      echo "!! DELETING FOLDER : $ae !!"
+      rm -rf "$ae"
+      /home/hibi/Dotfiles/Scripts/menu/entries/Remove &
+      exit 0
+      ;;
+    no)
+      dir
+      if ! [[ -n "$FILE" ]]; then
+        echo "!! NO ENTRIES FOUND !!"
+        exit 1
+      else
+        match
+      fi
+      ;;
+    esac
+    ;;
+  entry)
+    case $COMF in
+    yes)
+      echo "!! DELETING ENTRY : $ae !!"
+      rm -rf "$ae"
+      /home/hibi/Dotfiles/Scripts/menu/entries/Remove &
+      exit 0
+      ;;
+    no)
+      file
+      if ! [[ -n "$FILE" ]]; then
+        echo "!! NO ENTRIES FOUND !!"
+        exit 1
+      else
+        match
+      fi
+      ;;
+    esac
+    ;;
+  esac
+}
+stage_two() {
+  while [[ -n "$SEL" ]]; do
+    find_dir "$MATCH" "$RMSEL" "$MATCH"
+    sel
+    comf
+    case $RMSEL in
+    folder)
+      case $COMF in
+      yes)
+        echo "!! DELETING FOLDER : $ae !!"
+        rm -rf "$ae"
+        /home/hibi/Dotfiles/Scripts/menu/entries/Remove &
+        exit 0
+        ;;
+      no)
+        dir
+        if ! [[ -n "$FILE" ]]; then
+          echo "!! NO ENTRIES FOUND !!"
+          exit 1
+        else
+          match
+        fi
+        ;;
+      esac
+      ;;
+    entry)
+      case $COMF in
+      yes)
+        echo "!! DELETING ENTRY : $ae !!"
+        rm -rf "$ae"
+        /home/hibi/Dotfiles/Scripts/menu/entries/Remove &
+        exit 0
+        ;;
+      no)
+        file
+        if ! [[ -n "$FILE" ]]; then
+          echo "!! NO ENTRIES FOUND !!"
+          exit 1
+        else
+          match
+        fi
+        ;;
+      esac
+      ;;
+    esac
+  done
+}
+stage_one
+stage_two

@@ -1,11 +1,22 @@
-
 # Uncomment this script to enable randomized fastfetch headers
 /home/hibi/Dotfiles/fastfetch/CONFIGGEN.sh
-echo 
-echo "Current Directory" 
-ls --color=auto
 # Uncomoment this script to enable randomized fastfetch characters with no system info
 # /home/hibi/Dotfiles/Scripts/chafa.sh
+
+
+IFS= read -r -d '' reminders <<'EOF'
+#---------------------------#
+|         REMINDERS         |
+#---------------------------#
+
+1) Continue developing the command center script in
+   ~/Dotfiles/Scripts/command_center_dir/main
+
+2) Continue learning bash, QML, and rust.
+EOF
+
+printf '%s\n' $reminders
+
 
 # Ensure XDG_RUNTIME_DIR exists and has the correct permissions
 if [ -z "$XDG_RUNTIME_DIR" ]; then
@@ -234,8 +245,12 @@ alias tldrupdate="tldr --update"
 alias obs="__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia obs"
 alias dlplst="yt-dlp --extract-audio --audio-format mp3 --embed-metadata --embed-thumbnail --embed-info-json --audio-quality 0"
 alias dlvid="yt-dlp --embed-metadata --embed-thumbnail --embed-info-json --audio-quality 0"
+alias wm="wiremix"
 
 source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
+
+# REMINDERS!!!
+
 # Custom Functions
 c() {
   cd -- $1 && ls
@@ -349,3 +364,5 @@ fi
   fi
 }
 export PATH
+
+

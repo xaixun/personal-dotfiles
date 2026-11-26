@@ -1,0 +1,187 @@
+#!/usr/bin/env bash
+
+# This is a modified copy of the main script file,
+# which confirms whether you want to add the entry
+# relative to the initial add  selection variable.
+
+trap cleanup EXIT
+trap 'exit 130' INT
+
+# Temporary files and the general array
+aTMP1=$(mktemp)
+echo ">> DEBUG_TMP : $aTMP1" # This holds directories
+aTMP2=$(mktemp)
+echo ">> DEBUG_TMP : $aTMP2" # This holds basenames, then the number of lines afterwards
+aTMP3=$(mktemp)
+echo ">> DEBUG_TMP : $aTMP3" # This holds matching entries
+TMP+=("$aTMP1"
+  "$aTMP2"
+  "$aTMP3")
+echo "${TMP[@]}"
+
+cleanup() {
+  echo ">> DEBUG_TMP : ${TMP[@]}"
+  rm -f "${TMP[@]}"
+  echo "!! DEBUG_TMP_RM !!"
+  ls /tmp/
+}
+MKSEL=$(echo -e "folder\nentry\nexit" | fuzzel --dmenu --hide-prompt --mesg="Create" -w 12 -l 3)
+if ! [[ -n $MKSEL ]]; then
+  exit 1
+elif [[ $MKSEL = "exit" ]]; then
+  /home/hibi/Dotfiles/Scripts/menu/main &
+  exit 0
+fi
+echo ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> $MKSEL"
+
+# '*/menu/main' --> type f $3i
+# '*/menu/' --> type d $4
+find_dir() {
+  echo "Return" >"$aTMP1"
+  find "$1" -maxdepth 1 -type d -print >>"$aTMP1"
+  echo "$(cat "$aTMP1")"
+  basename -a $(cat "$aTMP1") >"$aTMP2"
+  echo "$(cat "$aTMP2")"
+  LINE=$(wc -l <"$aTMP2")
+}
+sel() {
+  AL="fuzzel --dmenu --hide-prompt --mesg="Create" -w 12 -l "$LINE""
+  SEL="$(cat "$aTMP2" | $AL)"
+  if ! [[ -n "$SEL" ]]; then
+    exit 1
+  elif [[ $SEL = "Return" ]]; then
+    /home/hibi/Dotfiles/Scripts/menu/main &
+    exit 0
+  fi
+  echo ">> DEBUG_SELECTION : $SEL"
+  ae=$(find /home/hibi/Dotfiles/Scripts/menu/ -name $SEL)
+  echo ">> DEBUG_ae $ae"
+}
+comf() {
+  COMF=$(echo -e "yes\nno\nexit" | fuzzel --dmenu --hide-prompt --mesg="Create" -w 12 -l 3)
+  echo ">> DEBUG_COMF = $COMF"
+  if [[ $COMF = "exit" ]]; then
+    echo "!! EXITING !!"
+    exit 0
+  fi
+}
+file() {
+  FILE=$(find $ae -maxdepth 2 -type f -print -quit)
+  echo ">> DEBUG_FILE : $FILE"
+}
+dir() {
+  FILE=$(find $ae -maxdepth 2 -type d -print -quit)
+  echo ">> DEBUG_FILE : $FILE"
+}
+match() {
+  MATCH=$(grep --max-count 1 "$SEL" "$aTMP1")
+  echo ">> DEBUG_MATCH : $MATCH"
+}
+
+# The entry name will be made in fuzzel.
+
+#copy this for stage two, and change the directories to $MATCH
+stage_one() {
+  find_dir /home/hibi/Dotfiles/Scripts/menu/
+  sel
+  comf
+  case $MKSEL in
+  folder)
+    case $COMF in
+    yes)
+      echo "!! CREATING FOLDER !!"
+      NAME=$(fuzzel --dmenu --mesg="Create" -w 12 -l 2)
+      echo $NAME
+      mkdir -p "$ae/$NAME"
+      /home/hibi/Dotfiles/Scripts/menu/main/entries/add &
+      exit 0
+      ;;
+    no)
+      dir
+      if ! [[ -n "$FILE" ]]; then
+        echo "!! NO ENTRIES FOUND !!"
+        exit 1
+      else
+        match
+      fi
+      ;;
+    esac
+    ;;
+  entry)
+    case $COMF in
+    yes)
+      echo "!! CREATING FOLDER !!"
+      NAME=$(fuzzel --dmenu --mesg="Create" -w 12 -l 2)
+      echo $NAME
+      touch "$ae/$NAME"
+      chmod a+rwx "$ae/$NAME"
+      kitty --app-id "command_center" --execute nvim "$ae/$NAME"
+      exit 0
+      ;;
+    no)
+      file
+      if ! [[ -n "$FILE" ]]; then
+        echo "!! NO ENTRIES FOUND !!"
+        exit 1
+      else
+        match
+      fi
+      ;;
+    esac
+    ;;
+  esac
+}
+stage_two() {
+  while [[ -n "$SEL" ]]; do
+    find_dir "$MATCH"
+    sel
+    comf
+    case $MKSEL in
+    folder)
+      case $COMF in
+      yes)
+        echo "!! CREATING FOLDER !!"
+        NAME=$(fuzzel --dmenu --mesg="Create" -w 12 -l 2)
+        echo $NAME
+        mkdir -p "$ae/$NAME"
+        /home/hibi/Dotfiles/Scripts/menu/main/entries/add &
+        exit 0
+        ;;
+      no)
+        dir
+        if ! [[ -n "$FILE" ]]; then
+          echo "!! NO ENTRIES FOUND !!"
+          exit 1
+        else
+          match
+        fi
+        ;;
+      esac
+      ;;
+    entry)
+      case $COMF in
+      yes)
+        echo "!! CREATING FOLDER !!"
+        NAME=$(fuzzel --dmenu --mesg="Create" -w 12 -l 2)
+        echo $NAME
+        touch "$ae/$NAME"
+        chmod a+rwx "$ae/$NAME"
+        kitty --app-id "command_center" --execute nvim "$ae/$NAME"
+        exit 0
+        ;;
+      no)
+        file
+        if ! [[ -n "$FILE" ]]; then
+          echo "!! NO ENTRIES FOUND !!"
+          exit 1
+        else
+          match
+        fi
+        ;;
+      esac
+      ;;
+    esac
+  done
+}
+stage_one
+stage_two

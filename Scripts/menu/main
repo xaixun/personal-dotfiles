@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+
+trap cleanup EXIT
+trap 'exit 130' INT
+
+# Temporary files and the general array
+TMP1=$(mktemp)
+echo ">> DEBUG_TMP : $TMP1" # This holds directories
+TMP2=$(mktemp)
+echo ">> DEBUG_TMP : $TMP2" # This holds basenames, then the number of lines afterwards
+TMP3=$(mktemp)
+echo ">> DEBUG_TMP : $TMP3" # This holds matching entries
+TMP=("$TMP1"
+  "$TMP2"
+  "$TMP3")
+echo "${TMP[@]}"
+
+cleanup() {
+  echo ">> DEBUG_TMP : ${TMP[@]}"
+  rm -f "${TMP[@]}"
+  echo "!! DEBUG_TMP_RM !!"
+  ls /tmp/
+}
+# '*/menu/main' --> type f $3i
+# '*/menu/' --> type d $4
+find_dir() {
+  case $2 in
+  1)
+    find "$1" -maxdepth 1 -type d -not -path "$3" -print >"$TMP1"
+    find "$1" -maxdepth 1 -type f -print >>"$TMP1"
+    ;;
+  2)
+    find "$1" -maxdepth 1 -type d -not -path "$3" -print >"$TMP1"
+    find "$1" -maxdepth 1 -type f -not -path "$4" -print >>"$TMP1"
+    ;;
+  3)
+    # Is this case even necessary for ordinary use?
+    find "$1" -maxdepth 1 -type d -print >"$TMP1"
+    find "$1" -maxdepth 1 -type f -print >>"$TMP1"
+    ;;
+  esac
+  echo "$(cat "$TMP1")"
+  basename -a $(cat "$TMP1") >"$TMP2"
+  echo "$(cat "$TMP2")"
+  LINE=$(wc -l <"$TMP2")
+}
+sel() {
+  AL="fuzzel --dmenu --hide-prompt --mesg="Menu" -w 12 -l "$LINE""
+  SEL="$(cat "$TMP2" | $AL)"
+  if ! [[ -n "$SEL" ]]; then
+    exit 1
+  fi
+  echo ">> DEBUG_SELECTION : $SEL"
+  ae=$(find /home/hibi/Dotfiles/Scripts/menu/ -name $SEL)
+  echo $ae
+}
+file() {
+  FILE=$(find $ae -maxdepth 2 -type f -print -quit)
+  echo ">> DEBUG_FILE : $FILE"
+}
+match() {
+  MATCH=$(grep --max-count 1 "$SEL" "$TMP1")
+  echo ">> DEBUG_MATCH : $MATCH"
+}
+run() {
+  echo "!! Running entry !!"
+  K="kitty --app-id "command_center""
+  source $ae &
+  exit 0
+}
+stage_one() {
+  find_dir /home/hibi/Dotfiles/Scripts/menu/ 2 '*/menu/' '*/menu/main'
+  sel
+  if [[ -f "$ae" ]]; then
+    run
+  elif [[ -d "$ae" ]]; then
+    file
+    if ! [[ -n "$FILE" ]]; then
+      echo "!! NO ENTRIES FOUND !!"
+      exit
+    else
+      match
+    fi
+  fi
+}
+stage_two() {
+  while [[ -n "$SEL" ]]; do
+    find_dir "$MATCH" 1 "$MATCH"
+    sel
+    if [[ -f "$ae" ]]; then
+      run
+    elif [[ -d "$ae" ]]; then
+      file
+      if ! [[ -n "$FILE" ]]; then
+        echo "!! NO ENTRIES FOUND !!"
+        exit
+      else
+        match
+      fi
+    fi
+  done
+}
+stage_one
+stage_two

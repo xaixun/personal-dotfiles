@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+
+# This is a modified copy of the main script file,
+# which instead of running as scripts, launches
+# neovim to the selected file. If there are no files to
+# edit, it will exit.
+
+trap cleanup EXIT
+trap 'exit 130' INT
+
+# Temporary files and the general array
+eTMP1=$(mktemp)
+echo ">> DEBUG_TMP : $eTMP1" # This holds directories
+eTMP2=$(mktemp)
+echo ">> DEBUG_TMP : $eTMP2" # This holds basenames, then the number of lines afterwards
+eTMP3=$(mktemp)
+echo ">> DEBUG_TMP : $eTMP3" # This holds matching entries
+TMP+=("$eTMP1"
+  "$eTMP2"
+  "$eTMP3")
+echo "${TMP[@]}"
+
+cleanup() {
+  echo ">> DEBUG_TMP : ${TMP[@]}"
+  rm -f "${TMP[@]}"
+  echo "!! DEBUG_TMP_RM !!"
+  ls /tmp/
+}
+# '*/menu/main' --> type f $3i
+# '*/menu/' --> type d $4
+find_dir() {
+  case $2 in
+  1)
+    find "$1" -maxdepth 1 -type d -not -path "$3" -print >"$eTMP1"
+    find "$1" -maxdepth 1 -type f -print >>"$eTMP1"
+    ;;
+  2)
+    find "$1" -maxdepth 1 -type d -not -path "$3" -print >"$eTMP1"
+    find "$1" -maxdepth 1 -type f -not -path "$4" -print >>"$eTMP1"
+    ;;
+  3)
+    # Is this case even necessary for ordinary use?
+    find "$1" -maxdepth 1 -type d -print >"$eTMP1"
+    find "$1" -maxdepth 1 -type f -print >>"$eTMP1"
+    ;;
+  esac
+  echo "$(cat "$eTMP1")"
+  basename -a $(cat "$eTMP1") >"$eTMP2"
+  echo "$(cat "$eTMP2")"
+  LINE=$(wc -l <"$eTMP2")
+}
+sel() {
+  AL="fuzzel --dmenu --hide-prompt --mesg="Edit" -w 12 -l "$LINE""
+  SEL="$(cat "$eTMP2" | $AL)"
+  if ! [[ -n "$SEL" ]]; then
+    exit 1
+  fi
+  echo ">> DEBUG_SELECTION : $SEL"
+  ae=$(find /home/hibi/Dotfiles/Scripts/menu/ -name $SEL)
+  echo ">> DEBUG_ae $ae"
+}
+file() {
+  FILE=$(find $ae -maxdepth 2 -type f -print -quit)
+  echo ">> DEBUG_FILE : $FILE"
+}
+match() {
+  MATCH=$(grep --max-count 1 "$SEL" "$eTMP1")
+  echo ">> DEBUG_MATCH : $MATCH"
+}
+run() {
+  echo "!! EDITING ENTRY !!"
+  kitty --app-id "command_center" --execute nvim "$ae"
+  /home/hibi/Dotfiles/Scripts/menu/main &
+  exit 0
+}
+stage_one() {
+  find_dir /home/hibi/Dotfiles/Scripts/menu/ 2 '*/menu/'
+  sel
+  if [[ -f "$ae" ]]; then
+    run
+    exit 0
+  elif [[ -d "$ae" ]]; then
+    file
+    if ! [[ -n "$FILE" ]]; then
+      echo "!! NO ENTRIES FOUND !!"
+      exit
+    else
+      match
+    fi
+  fi
+}
+stage_two() {
+  while [[ -n "$SEL" ]]; do
+    find_dir "$MATCH" 1 "$MATCH"
+    sel
+    if [[ -f "$ae" ]]; then
+      run
+    elif [[ -d "$ae" ]]; then
+      file
+      if ! [[ -n "$FILE" ]]; then
+        echo "!! NO ENTRIES FOUND !!"
+        exit
+      else
+        match
+      fi
+    fi
+  done
+}
+stage_one
+stage_two
+exit

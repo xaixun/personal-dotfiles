@@ -1,12 +1,8 @@
 #!/usr/bin/bash
 
-trap cleanup EXIT
-trap 'exit 130' INT
-
 stage_one() {
   AL="fuzzel --dmenu --hide-prompt --mesg=powermenu -w 9 -l 3"
   SEL=$(echo -e "shutdown\nreboot\nexit" | $AL)
-  echo ">> DEBUG_TEMP : $TMP"
   echo ">> DEBUG_SELECTION : $SEL"
 }
 stage_two() {
