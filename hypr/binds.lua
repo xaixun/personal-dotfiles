@@ -13,11 +13,6 @@ hl.bind("SUPER + ALT + SPACE", hl.dsp.exec_cmd(terminal))
 local closeWindowBind = hl.bind("CTRL + SUPER + ALT + SPACE", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 hl.bind(
-	"ALT + SHIFT + CTRL + M",
-	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
-)
-
-hl.bind(
 	"SUPER + ALT + CTRL + SHIFT + P",
 	hl.dsp.exec_cmd("/home/hibi/Dotfiles/mango/scripts/screenshot/fullscreen.sh 1")
 )

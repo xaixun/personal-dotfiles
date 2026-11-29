@@ -10,7 +10,7 @@ IFS= read -r -d '' reminders <<'EOF'
 #---------------------------#
 
 1) Continue developing the command center script in
-   ~/Dotfiles/Scripts/command_center_dir/main
+   ~/Dotfiles/Scripts/menu/Main
 
 2) Continue learning bash, QML, and rust.
 EOF

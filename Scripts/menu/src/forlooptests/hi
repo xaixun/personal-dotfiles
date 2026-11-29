@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+selection=System
+
+for list in System Applications Settings; do
+  if [[ $selection = $list ]]; then
+    echo "matched!"
+    case $list in
+    System)
+      echo 1
+      ;;
+    Applications)
+      echo 2
+      ;;
+    Settings)
+      echo 3
+      ;;
+    esac
+  else
+    echo "$list did not match"
+  fi
+done

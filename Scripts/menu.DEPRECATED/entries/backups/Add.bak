@@ -90,17 +90,21 @@ stage_one() {
     case $COMF in
     yes)
       echo "!! CREATING FOLDER !!"
-      NAME=$(fuzzel --dmenu --mesg="Create" -w 12 -l 2)
+      NAME=$(fuzzel --dmenu --mesg="Create" --prompt-only=" " -w 12 -l 2)
       echo $NAME
+      if ! [[ -n $NAME ]]; then
+        exit 0
+      fi
       mkdir -p "$ae/$NAME"
-      /home/hibi/Dotfiles/Scripts/menu/main/entries/add &
-      exit 0
+      # /home/hibi/Dotfiles/Scripts/menu/main/entries/add &
+      # exit 0
       ;;
     no)
       dir
       if ! [[ -n "$FILE" ]]; then
         echo "!! NO ENTRIES FOUND !!"
-        exit 1
+        # /home/hibi/Dotfiles/Scripts/menu/main/entries/add &
+        # exit 1
       else
         match
       fi
@@ -111,8 +115,11 @@ stage_one() {
     case $COMF in
     yes)
       echo "!! CREATING FOLDER !!"
-      NAME=$(fuzzel --dmenu --mesg="Create" -w 12 -l 2)
+      NAME=$(fuzzel --dmenu --mesg="Create" --prompt-only=" " -w 12 -l 2)
       echo $NAME
+      if ! [[ -n $NAME ]]; then
+        exit 0
+      fi
       touch "$ae/$NAME"
       chmod a+rwx "$ae/$NAME"
       kitty --app-id "command_center" --execute nvim "$ae/$NAME"
@@ -122,7 +129,8 @@ stage_one() {
       file
       if ! [[ -n "$FILE" ]]; then
         echo "!! NO ENTRIES FOUND !!"
-        exit 1
+        # /home/hibi/Dotfiles/Scripts/menu/main/entries/add &
+        # exit 1
       else
         match
       fi
@@ -141,17 +149,21 @@ stage_two() {
       case $COMF in
       yes)
         echo "!! CREATING FOLDER !!"
-        NAME=$(fuzzel --dmenu --mesg="Create" -w 12 -l 2)
+        NAME=$(fuzzel --dmenu --mesg="Create" --prompt-only=" " -w 12 -l 2)
         echo $NAME
+        if ! [[ -n $NAME ]]; then
+          exit 0
+        fi
         mkdir -p "$ae/$NAME"
-        /home/hibi/Dotfiles/Scripts/menu/main/entries/add &
-        exit 0
+        # /home/hibi/Dotfiles/Scripts/menu/main/entries/add &
+        # exit 0
         ;;
       no)
         dir
         if ! [[ -n "$FILE" ]]; then
           echo "!! NO ENTRIES FOUND !!"
-          exit 1
+          #  /home/hibi/Dotfiles/Scripts/menu/main/entries/add &
+          #  exit 1
         else
           match
         fi
@@ -162,9 +174,12 @@ stage_two() {
       case $COMF in
       yes)
         echo "!! CREATING FOLDER !!"
-        NAME=$(fuzzel --dmenu --mesg="Create" -w 12 -l 2)
+        NAME=$(fuzzel --dmenu --mesg="Create" --prompt-only=" " -w 12 -l 2)
         echo $NAME
         touch "$ae/$NAME"
+        if ! [[ -n $NAME ]]; then
+          exit 0
+        fi
         chmod a+rwx "$ae/$NAME"
         kitty --app-id "command_center" --execute nvim "$ae/$NAME"
         exit 0
@@ -173,7 +188,8 @@ stage_two() {
         file
         if ! [[ -n "$FILE" ]]; then
           echo "!! NO ENTRIES FOUND !!"
-          exit 1
+          #  /home/hibi/Dotfiles/Scripts/menu/main/entries/add &
+          #  exit 1
         else
           match
         fi

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+array=()
+
+for x in ./*; do
+  array+=("$x")
+  echo -e "FILE DETECTED : $x"
+done
+
+echo -e "\nTOTAL FILES : \n${array[@]}"

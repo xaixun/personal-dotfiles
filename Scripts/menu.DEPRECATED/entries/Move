@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+
+# This is a modified copy of the main script file,
+# which confirms whether you want to delete the entry
+# relative to the initial remove selection variable.
+
+trap cleanup EXIT
+trap 'exit 130' INT
+
+# Temporary files and the general array
+mvTMP1=$(mktemp)
+echo ">> DEBUG_TMP : $mvTMP1" # This holds directories
+mvTMP2=$(mktemp)
+echo ">> DEBUG_TMP : $mvTMP2" # This holds basenames, then the number of lines afterwards
+mvTMP3=$(mktemp)
+echo ">> DEBUG_TMP : $mvTMP3" # This holds matching entries
+TMP+=("$mvTMP1"
+  "$mvTMP2"
+  "$mvTMP3")
+echo "${TMP[@]}"
+
+cleanup() {
+  echo ">> DEBUG_TMP : ${TMP[@]}"
+  rm -f "${TMP[@]}"
+  echo "!! DEBUG_TMP_RM !!"
+  ls /tmp/
+  /home/hibi/Dotfiles/Scripts/menu/main
+}
+
+# '*/menu/main' --> type f $3i
+# '*/menu/' --> type d $4
+find_dir() {
+  echo "Return" >"$mvTMP1"
+  find "$1" -maxdepth 1 -type d -not -path "$3" -print >>"$mvTMP1"
+  find "$1" -maxdepth 1 -type f -not -path "$4" -print >>"$mvTMP1"
+  echo "$(cat "$mvTMP1")"
+  basename -a $(cat "$mvTMP1") >"$mvTMP2"
+  echo "$(cat "$mvTMP2")"
+  LINE=$(wc -l <"$mvTMP2")
+}
+sel() {
+  AL="fuzzel --dmenu --hide-prompt --mesg="Rename" -w 12 -l "$LINE""
+  mvSEL="$(cat "$mvTMP2" | $AL)"
+  if ! [[ -n "$mvSEL" ]]; then
+    exit 1
+  elif [[ $mvSEL = "Return" ]]; then
+    exit 0
+  fi
+  echo ">> DEBUG_mvSELECTION : $mvSEL"
+  mvas=$(find /home/hibi/Dotfiles/Scripts/menu/ -name $mvSEL)
+  echo ">> DEBUG_mvas $mvas"
+}
+comf() {
+  COMF=$(echo -e "yes\nno\nexit" | fuzzel --dmenu --hide-prompt --mesg="Move" -w 12 -l 3)
+  echo ">> DEBUG_COMF = $COMF"
+  if [[ $COMF = "exit" ]]; then
+    echo "!! EXITING !!"
+    exit 0
+  fi
+}
+file() {
+  mvFILE=$(find $mvas -maxdepth 2 -type f -print -quit)
+  echo ">> DEBUG_mvFILE : $mvFILE"
+}
+dir() {
+  mvFILE=$(find $mvas -maxdepth 2 -type d -print -quit)
+  echo ">> DEBUG_mvFILE : $mvFILE"
+}
+match() {
+  mvMATCH=$(grep --max-count 1 "$mvSEL" "$mvTMP1")
+  echo ">> DEBUG_mvMATCH : $mvMATCH"
+}
+
+#copy this for stage two, and change the directories to $mvMATCH
+stage_one() {
+  find_dir /home/hibi/Dotfiles/Scripts/menu/ $mvSEL '*/menu/' '*/menu/main'
+  sel
+  comf
+  case $COMF in
+  yes)
+    echo "!! MOVE !!"
+    mvas1=$mvas
+    while [[ -n "$COMF" ]]; do
+      find_dir /home/hibi/Dotfiles/Scripts/menu/ $mvSEL '*/menu/' '*/menu/main'
+      sel
+      comf
+      case $COMF in
+      yes)
+        mv "$mvas1" "$mvas"
+        /home/hibi/Dotfiles/Scripts/menu/entries/Move
+        exit 0
+        ;;
+      no)
+        dir
+        if ! [[ -n "$mvFILE" ]]; then
+          echo "!! NO ENTRIES FOUND !!"
+          exit 1
+        else
+          match
+        fi
+        ;;
+      esac
+    done
+    ;;
+  no)
+    dir
+    if ! [[ -n "$mvFILE" ]]; then
+      echo "!! NO ENTRIES FOUND !!"
+      exit 1
+    else
+      match
+    fi
+    ;;
+  esac
+}
+stage_two() {
+  while [[ -n "$mvSEL" ]]; do
+    find_dir "$mvMATCH" "$mvSEL" "$mvMATCH"
+    sel
+    comf
+    case $COMF in
+    yes)
+      echo "!! RENAMING !!"
+      mvNAME=$(fuzzel --dmenu --mesg="Rename" --prompt-only=" " -w 12 -l 2)
+      echo $mvNAME
+      if ! [[ -n $mvNAME ]]; then
+        exit 0
+      fi
+      mv "$mvas/$mvNAME"
+      /home/hibi/Dotfiles/Scripts/menu/entries/Rename
+      exit 0
+      ;;
+    no)
+      dir
+      if ! [[ -n "$mvFILE" ]]; then
+        echo "!! NO ENTRIES FOUND !!"
+        exit 1
+      else
+        match
+      fi
+      ;;
+    esac
+  done
+}
+stage_one
+stage_two

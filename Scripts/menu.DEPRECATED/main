@@ -65,7 +65,8 @@ match() {
 run() {
   echo "!! Running entry !!"
   K="kitty --app-id "command_center""
-  source $ae &
+  $ae &&
+    /home/hibi/Dotfiles/Scripts/menu/main &
   exit 0
 }
 stage_one() {

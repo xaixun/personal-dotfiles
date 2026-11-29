@@ -1,1 +1,1 @@
-require("/home/hibi/Dotfiles/hypr/modules/*")
+require("/home/hibi/.config/hypr/hyprland-gui.lua")

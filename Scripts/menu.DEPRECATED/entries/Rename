@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+
+# This is a modified copy of the main script file,
+# which confirms whether you want to delete the entry
+# relative to the initial remove selection variable.
+
+trap cleanup EXIT
+trap 'exit 130' INT
+
+# Temporary files and the general array
+rnTMP1=$(mktemp)
+echo ">> DEBUG_TMP : $rnTMP1" # This holds directories
+rnTMP2=$(mktemp)
+echo ">> DEBUG_TMP : $rnTMP2" # This holds basenames, then the number of lines afterwards
+rnTMP3=$(mktemp)
+echo ">> DEBUG_TMP : $rnTMP3" # This holds matching entries
+TMP+=("$rnTMP1"
+  "$rnTMP2"
+  "$rnTMP3")
+echo "${TMP[@]}"
+
+cleanup() {
+  echo ">> DEBUG_TMP : ${TMP[@]}"
+  rm -f "${TMP[@]}"
+  echo "!! DEBUG_TMP_RM !!"
+  ls /tmp/
+  /home/hibi/Dotfiles/Scripts/menu/main
+}
+
+# '*/menu/main' --> type f $3i
+# '*/menu/' --> type d $4
+find_dir() {
+  find "$1" -maxdepth 1 -type d -not -path "$3" -print >"$rnTMP1"
+  find "$1" -maxdepth 1 -type f -not -path "$4" -print >>"$rnTMP1"
+  echo "$(cat "$rnTMP1")"
+  basename -a $(cat "$rnTMP1") >"$rnTMP2"
+  echo "$(cat "$rnTMP2")"
+  LINE=$(wc -l <"$rnTMP2")
+}
+sel() {
+  AL="fuzzel --dmenu --hide-prompt --mesg="Rename" -w 12 -l "$LINE""
+  rnSEL="$(cat "$rnTMP2" | $AL)"
+  if ! [[ -n "$rnSEL" ]]; then
+    exit 1
+  elif [[ $rnSEL = "Return" ]]; then
+    exit 0
+  fi
+  echo ">> DEBUG_rnSELECTION : $rnSEL"
+  rnas=$(find /home/hibi/Dotfiles/Scripts/menu/ -name $rnSEL)
+  echo ">> DEBUG_rnas $rnas"
+}
+comf() {
+  COMF=$(echo -e "yes\nno\nexit" | fuzzel --dmenu --hide-prompt --mesg="Remove" -w 12 -l 3)
+  echo ">> DEBUG_COMF = $COMF"
+  if [[ $COMF = "exit" ]]; then
+    echo "!! EXITING !!"
+    exit 0
+  fi
+}
+file() {
+  rnFILE=$(find $rnas -maxdepth 2 -type f -print -quit)
+  echo ">> DEBUG_rnFILE : $rnFILE"
+}
+dir() {
+  rnFILE=$(find $rnas -maxdepth 2 -type d -print -quit)
+  echo ">> DEBUG_rnFILE : $rnFILE"
+}
+match() {
+  rnMATCH=$(grep --max-count 1 "$rnSEL" "$rnTMP1")
+  echo ">> DEBUG_rnMATCH : $rnMATCH"
+}
+
+#copy this for stage two, and change the directories to $rnMATCH
+stage_one() {
+  find_dir /home/hibi/Dotfiles/Scripts/menu/ $rnSEL '*/menu/' '*/menu/main'
+  sel
+  comf
+  case $COMF in
+  yes)
+    echo "!! RENAMING !!"
+    rnNAME=$(fuzzel --dmenu --mesg="Rename" --prompt-only=" " -w 12 -l 2)
+    echo $rnNAME
+    if ! [[ -n $rnNAME ]]; then
+      exit 0
+    fi
+    g="$(dirname "$rnas")/$rnNAME"
+    mv "$rnas" "$g"
+    /home/hibi/Dotfiles/Scripts/menu/entries/Rename
+    exit 0
+    ;;
+  no)
+    dir
+    if ! [[ -n "$rnFILE" ]]; then
+      echo "!! NO ENTRIES FOUND !!"
+      exit 1
+    else
+      match
+    fi
+    ;;
+  esac
+}
+stage_two() {
+  while [[ -n "$rnSEL" ]]; do
+    find_dir "$rnMATCH" "$rnSEL" "$rnMATCH"
+    sel
+    comf
+    case $COMF in
+    yes)
+      echo "!! RENAMING !!"
+      rnNAME=$(fuzzel --dmenu --mesg="Rename" --prompt-only=" " -w 12 -l 2)
+      echo $rnNAME
+      if ! [[ -n $rnNAME ]]; then
+        exit 0
+      fi
+      mv "$rnas/$rnNAME"
+      /home/hibi/Dotfiles/Scripts/menu/entries/Rename
+      exit 0
+      ;;
+    no)
+      dir
+      if ! [[ -n "$rnFILE" ]]; then
+        echo "!! NO ENTRIES FOUND !!"
+        exit 1
+      else
+        match
+      fi
+      ;;
+    esac
+  done
+}
+stage_one
+stage_two
