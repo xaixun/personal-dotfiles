@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+
+# ^^^^^^^^^^^^^^^^
+# This is only here
+# for nvim formatting.
+
+#-----------------------------------------------------------------------------------#
+#                                      TEMPLATE                                     #
+#-----------------------------------------------------------------------------------#
+
+#                 This is the template file for every new added menu.
+#                 This file will be sourced by the main script. So it
+#                 is encouraged to use the same functions in the main
+#                 script (if applicable to this entry.)
+
+#-----------------------------------------------------------------------------------#
+#                                        END                                        #
+#-----------------------------------------------------------------------------------#

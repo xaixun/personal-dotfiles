@@ -42,7 +42,7 @@ case "$a" in
   fi
   TMP="/tmp/screenshot.png" # Creates a temporary dump of the data to be made by grim.
   grim -g "$SEL" "$TMP"
-  satty --filename "$TMP" --early-exit # --early-exit basically makes satty quicker to terminate.
+  satty --filename "$TMP" # --early-exit basically makes satty quicker to terminate.
   rm -f "$TMP"
   ;;
 esac

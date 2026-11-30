@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+trap change WINCH
+
+change() {
+  echo "Window size: $(stty size)"
+}
+
+while true; do
+  sleep .1
+done

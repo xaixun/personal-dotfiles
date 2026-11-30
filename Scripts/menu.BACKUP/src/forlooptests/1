@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+for file in ./System/*; do
+  array+=("$file")
+done
+
+printf '%s\n' "${array[@]}"

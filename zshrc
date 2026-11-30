@@ -1,7 +1,9 @@
 # Uncomment this script to enable randomized fastfetch headers
-/home/hibi/Dotfiles/fastfetch/CONFIGGEN.sh
+# /home/hibi/Dotfiles/fastfetch/CONFIGGEN.sh
 # Uncomoment this script to enable randomized fastfetch characters with no system info
 # /home/hibi/Dotfiles/Scripts/chafa.sh
+# Uncomoment this to enable figlet
+figlet XAIXUN
 
 
 IFS= read -r -d '' reminders <<'EOF'
@@ -12,7 +14,16 @@ IFS= read -r -d '' reminders <<'EOF'
 1) Continue developing the command center script in
    ~/Dotfiles/Scripts/menu/Main
 
+   Try changing the [x] External menu to be a virtual
+   entry too. The add function will add to the /src
+   folder
+
 2) Continue learning bash, QML, and rust.
+
+3) Experiment with the read command, especially with
+   detecting user input without needing to enter. I
+   think this will be very good with a terminal 
+   wallpaper picker or a selection menu!
 EOF
 
 printf '%s\n' $reminders

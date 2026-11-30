@@ -141,6 +141,7 @@ echo ">> DEBUG_TMP3 : $con_sh_TMP3"
 con_sh_TMP=("$con_sh_TMP1"
   "$con_sh_TMP2"
   "$con_sh_TMP3")
+
 echo ">> DEBUG_TEMPORARY FILES <<"
 echo ${con_sh_TMP[@]}
 # Note:
@@ -160,14 +161,18 @@ cmu_CMD="--hide-prompt --mesg="CMU" -w 14"              # Main command center me
 
 # To add new entries cmu entries, append them as an element in the array.
 cmu_ENTRY=("[c] Settings"
-  "[!] System"
+  "[c] System"
   "[c] Power"
-  "[c] Launcher")
+  "[c] Launcher"
+  "[c] External")
 
 # Do not flip this to true.
 cmu_SWITCH="false"
 cmu_RETURN="false"
-sh_NAVI_RETURN="false"
+con_NAVI_RETURN="false"
+
+sh_WORKING_DIR="false"
+
 # Settings
 # | create
 # | edit
@@ -200,7 +205,11 @@ sh_NAVI_RETURN="false"
 #
 # Launcher
 
-#-------------Functions------------#
+# commands
+
+cmu_KITTY="kitty --app-id=CMU"
+
+#--------------------------------Functions------------------------------------#
 
 # Cleanup on exit
 con_sh_CLEANUP() {
@@ -215,12 +224,16 @@ con_sh_CLEANUP() {
 # This function will find the raw absolute paths, then generate the basenames:
 # afterwards, it dumps all elements into a temporary file to count the line
 # quantity for fuzzel to use.
-sh_FIND_DIR() {
+
+con_FIND_DIR() {
+
+  # What if I change the arrays to associative arrays instead?
+
   echo "!! FINDING PATHS & STAGING VIRTUAL ENTRY !!"
   find_PATHS=()
   find_BASE=()
 
-  if [[ $sh_NAVI_RETURN == RETURN ]]; then
+  if [[ $con_NAVI_RETURN == RETURN ]]; then
     unset find_PATHS
     unset find_BASE
     /home/hibi/Dotfiles/Scripts/menu/Main &
@@ -229,14 +242,21 @@ sh_FIND_DIR() {
 
   case ${1:-1} in
   1)
-    echo "!! FIND STAGE 1 !!"
-    for x in "${cmu_ENTRY[@]}" /home/hibi/Dotfiles/Scripts/menu/src/*; do
+    echo "!! FIND STAGE 1 ONLY CMU !!"
+    for x in "${cmu_ENTRY[@]}"; do
+      echo "ADDED : $x"
+      find_BASE+=("$x")
+    done
+    ;;
+  2)
+    echo "!! FIND STAGE 1 ONLY SRC !!"
+    for x in /home/hibi/Dotfiles/Scripts/menu/src/*; do
       find_PATHS+=("$x")
       echo "ADDED : $x"
       find_BASE+=("$(basename "$x")")
     done
     ;;
-  2)
+  3)
     echo "!! FIND STAGE 2 !!"
     for x in "[<] Return" "$match_MATCH"/*; do
       find_PATHS+=("$x")
@@ -270,7 +290,7 @@ sh_FIND_DIR() {
 # if cmu_ENTRY does not match:
 # It will pass the pipeline to the next matching, whether the match
 # is a real file or directory.
-sh_SEL() {
+con_SEL() {
   con_CMD="--hide-prompt --mesg="Menu" -w 14 -l $sh_LINE"
   echo "!! SELECTING !!"
 
@@ -280,10 +300,13 @@ sh_SEL() {
   if ! [[ -n $match_SEL ]]; then
     echo "!! NO SELECTION !!"
     exit 1
-  fi
-  if [[ "$match_SEL" == "[<] Return" ]]; then
-    sh_NAVI_RETURN=RETURN
+  elif [[ "$match_SEL" == "[<] Return" ]]; then
+    con_NAVI_RETURN=RETURN
     echo "!! DEBUG_NAVI_RETURN : TRUE !!"
+    return
+  elif [[ "$match_SEL" == "[c] External" ]]; then
+    con_NAVI_EXTERNAL=EXTERNAL
+    echo "!! DEBUG_NAVI_EXTERNAL : TRUE !!"
     return
   fi
   # This checks whether the selected entry is inbuilt
@@ -294,15 +317,13 @@ sh_SEL() {
       return
     fi
   done
-
   match_MATCH=$(find /home/hibi/Dotfiles/Scripts/menu/src/ -name "$match_SEL" -print -quit)
   echo ">> DEBUG_match_MATCH : $match_MATCH"
 }
 
-sh_CHECK() {
+con_CHECK() {
   echo "!! CHECKING FILES AND DIRECTORIES !!"
 
-  # match_MATCH=$(find /home/hibi/Dotfiles/Scripts/menu/src/ -name "$match_SEL" -print -quit)
   find "$match_MATCH" -mindepth 1 -maxdepth 1 -print >"$con_sh_TMP1"
   cat "$con_sh_TMP1"
   check_CHECK=$(wc -l <"$con_sh_TMP1")
@@ -316,27 +337,686 @@ sh_CHECK() {
   fi
 }
 
+sh_FIND_DIR() {
+  echo "!! FINDING PATHS & STAGING VIRTUAL ENTRY !!"
+  find_PATHS=()
+  find_BASE=()
+
+  if [[ $con_NAVI_RETURN == RETURN ]]; then
+    unset find_PATHS
+    unset find_BASE
+    /home/hibi/Dotfiles/Scripts/menu/Main &
+    exit 0
+  fi
+
+  if [[ "$2" == "ADD" ]]; then
+    find_BASE+=("[v] WD")
+  fi
+  case ${1:-1} in
+  1)
+    echo "!! FIND STAGE 1 !!"
+    for x in /home/hibi/Dotfiles/Scripts/menu/src/*; do
+      find_PATHS+=("$x")
+      echo "ADDED : $x"
+      find_BASE+=("$(basename "$x")")
+    done
+    ;;
+  2)
+    echo "!! FIND STAGE 2 !!"
+    for x in "[<] Return" "$sh_match_MATCH"/*; do
+      find_PATHS+=("$x")
+      echo "ADDED : $x"
+      find_BASE+=("$(basename "$x")")
+    done
+    ;;
+  esac
+
+  # Somehow the glob character is present, so this present it
+  # from being indexed in fuzzel
+  if [[ "${find_BASE[1]}" == '*' ]]; then
+    exit 1
+  fi
+  echo ">> DEBUG_PATHS <<"
+  printf '%s\n' "${find_PATHS[@]}"
+
+  echo ">> DEBUG_BASENAME <<"
+  printf '%s\n' "${find_BASE[@]}"
+  printf '%s\n' "${find_BASE[@]}" >"$con_sh_TMP1"
+
+  sh_LINE=$(wc -l <"$con_sh_TMP1")
+  echo ">> DEBUG_LINE : $sh_LINE"
+}
+
+# This function selects basenames through fuzzel, then first matches it
+# to cmu_ENTRY.
+#
+# If cmu_ENTRY matches:
+#
+# if cmu_ENTRY does not match:
+# It will pass the pipeline to the next matching, whether the match
+# is a real file or directory.
+sh_SEL() {
+  con_CMD="--hide-prompt --mesg="Menu" -w 14 -l $sh_LINE"
+  echo "!! SELECTING !!"
+
+  sh_match_SEL="$(printf '%s\n' "${find_BASE[@]}" | $sh_CMD $con_CMD)"
+  echo ">> DEBUG_SEL : $sh_match_SEL"
+
+  if ! [[ -n $sh_match_SEL ]]; then
+    echo "!! NO SELECTION !!"
+    exit 1
+  fi
+  if [[ "$sh_match_SEL" == "[<] Return" ]]; then
+    con_NAVI_RETURN=RETURN
+    echo "!! DEBUG_NAVI_RETURN : TRUE !!"
+    return
+  fi
+  if [[ "$sh_match_SEL" == "[v] WD" ]]; then
+    echo "!! DEBUG_WORKING_DIRECTORY : TRUE !!"
+    sh_WORKING_DIR="true"
+    return
+  fi
+  sh_match_MATCH="$(find /home/hibi/Dotfiles/Scripts/menu/src/ -name "$sh_match_SEL" -print -quit)"
+  echo ">> DEBUG_SHARED_match_MATCH : $sh_match_MATCH"
+
+}
+
+sh_CHECK() {
+  echo "!! CHECKING FILES AND DIRECTORIES !!"
+  # match_MATCH=$(find /home/hibi/Dotfiles/Scripts/menu/src/ -name "$match_SEL" -print -quit)
+  find "$sh_match_MATCH" -mindepth 1 -maxdepth 1 -print >"$con_sh_TMP1"
+  cat "$con_sh_TMP1"
+  sh_check_CHECK=$(wc -l <"$con_sh_TMP1")
+  echo $sh_check_CHECK
+  if [[ $sh_check_CHECK -ge 1 ]]; then
+    echo ">> FILES OR DIRECTORIES EXIST <<"
+    return
+  else
+    echo ">> FILES OR DIRECTORIES DO NOT EXIST <<"
+    exit 1
+  fi
+}
+
 # Entry execution
 
 con_SOURCE() {
   echo "!! SOURCING FILE !!"
   source "$match_MATCH"
+  exit 0
 }
 
 sh_SOURCE() {
   echo "!! SOURCING FILE !!"
-  source "$match_MATCH"
+  source "$sh_match_MATCH"
+  exit 0
 }
 
 # CMU functions
-# Note:
-# When returning, always clear $match_SEL.
+# Note: When returning, always clear $match_SEL.
 
 cmu_NULL() {
-  if ! [[ -n $match_SEL ]]; then
+  if ! [[ -n $cmu_match_SEL ]]; then
     /home/hibi/Dotfiles/Scripts/menu/Main &
     exit 0
   fi
+}
+
+cmu_MODE_CHECK() {
+  cmu_MODES=("REMOVE"
+    "ADD"
+    "RENAME")
+  for cmu_CHECK in "${cmu_MODES[@]}"; do
+    if [[ "$cmu_CHECK" == "$cmu_MODE" ]]; then
+      echo ">> DEBUG_CMU_MODE : $cmu_CHECK"
+      cmu_MODE_ACTIVE="$cmu_CHECK"
+    fi
+  done
+}
+
+cmu_SYSTEM() {
+  cmu_PKG_EXEC() {
+    cmu_FIG() {
+      figlet -t "$cmu_PKG_MGR $cmu_PKG_MODE"
+    }
+    declare -A cmu_PKG_ARR
+    cmu_PKG_MODES=(
+      "[1] Install"
+      "[2] Uninstall"
+      "[3] Upgrade")
+
+    cmu_PKG_MGRS=("[1] Pacman"
+      "[2] Yay"
+      "[3] Flatpak"
+      "[4] Git")
+    clear
+    figlet -t PACKAGE MANAGEMENT
+    echo -e "[!] Select the mode\n[!] Enter to quit\n"
+    printf '%s\n' "${cmu_PKG_MODES[@]}"
+    read -rsn1 cmu_PKG_MODE_CHECK
+    case $cmu_PKG_MODE_CHECK in
+    1)
+      cmu_PKG_MODE=INSTALL
+      ;;
+    2)
+      cmu_PKG_MODE=UNINSTALL
+      ;;
+    3)
+      cmu_PKG_MODE=UPGRADE
+      ;;
+    *)
+      exit 0
+      ;;
+    esac
+    if [[ "$cmu_PKG_MODE" == "UPGRADE" ]]; then
+      cmu_PKG_MGRS+=("[5] All")
+    fi
+    clear
+    figlet -t PACKAGE MANAGEMENT
+    echo -e "[!] Select the package manager\n[!] Enter to quit\n"
+    printf '%s\n' "${cmu_PKG_MGRS[@]}"
+    read -rsn1 cmu_PKG_MGR_CHECK
+    case $cmu_PKG_MODE in
+    INSTALL | UNINSTALL)
+      case $cmu_PKG_MGR_CHECK in
+      1)
+        cmu_PKG_MGR=PACMAN
+        ;;
+      2)
+        cmu_PKG_MGR=YAY
+        ;;
+      3)
+        cmu_PKG_MGR=FLATPAK
+        ;;
+      4)
+        cmu_PKG_MGR=GIT
+        ;;
+      *)
+        exit 0
+        ;;
+      esac
+      ;;
+    UPGRADE)
+      case $cmu_PKG_MGR_CHECK in
+      1)
+        cmu_PKG_MGR=PACMAN
+        ;;
+      2)
+        cmu_PKG_MGR=YAY
+        ;;
+      3)
+        cmu_PKG_MGR=FLATPAK
+        ;;
+      4)
+        cmu_PKG_MGR=GIT
+        ;;
+      5)
+        cmu_PKG_MGR=ALL
+        ;;
+      esac
+      ;;
+    esac
+    case $cmu_PKG_MGR in
+    ALL)
+      clear
+      cmu_FIG
+      echo -e "[!] Updating system\n"
+      sleep 2
+      sudo pacman -Syu &&
+        yay -Syu
+      flatpak update
+      echo -e "\n[!] System update complete\n"
+      sleep 2
+      exit 0
+      ;;
+    PACMAN)
+      while true; do
+        clear
+        cmu_FIG
+        if ! [[ -n ${cmu_PKG_ARR[@]} ]]; then
+          echo -e "[!] Enter nothing to quit\n[S] - : Remove an entry\n[S] > : Submit\n"
+        else
+          echo -e "[+] Package list\n${cmu_PKG_ARR[@]}\n\n[!] Enter nothing to quit\n[S] - : Remove an entry\n[S] > : Submit\n"
+        fi
+        read -p "[+] " cmu_PAC_INPUT
+        if ! [[ -n $cmu_PAC_INPUT ]]; then
+          exit 0
+        fi
+        if ! [[ "$cmu_PAC_INPUT" = "-" ]] && ! [[ "$cmu_PAC_INPUT" = ">" ]]; then
+          case $cmu_PKG_MODE in
+          INSTALL)
+            pacman -Si $cmu_PAC_INPUT >/dev/null 2>&1
+            ;;
+          UNINSTALL)
+            pacman -Q $cmu_PAC_INPUT >/dev/null 2>&1
+            a=$?
+            ;;
+          esac
+          clear
+          cmu_FIG
+          if [[ $a -gt 0 ]]; then
+            echo "[!] Package does not exist."
+            sleep 1
+            continue
+          else
+            cmu_PKG_ARR[$cmu_PAC_INPUT]=$cmu_PAC_INPUT
+            printf '%s\n' ${!cmu_PKG_ARR[@]}
+            continue
+          fi
+        fi
+        case "$cmu_PAC_INPUT" in
+        "-")
+          while [[ "$cmu_PAC_INPUT" == "-" ]]; do
+            clear
+            cmu_FIG
+            if ! [[ -n ${cmu_PKG_ARR[@]} ]]; then
+              echo -e "[!] Enter nothing to quit\n[S] + : Add an entry\n"
+            else
+              echo -e "[+] Package list\n${cmu_PKG_ARR[@]}\n\n[!] Enter nothing to quit\n"
+            fi
+            read -p "[-] " cmu_RM_INPUT
+            if ! [[ -n "$cmu_RM_INPUT" ]] || [[ "$cmu_RM_INPUT" == "+" ]]; then
+              break
+            fi
+            clear
+            for cmu_PKG_CHECK in ${cmu_PKG_ARR[@]}; do
+              if [[ "$cmu_PKG_CHECK" == "$cmu_RM_INPUT" ]]; then
+                cmu_PKG_RM_MATCH=true
+              fi
+            done
+            if [[ "$cmu_PKG_RM_MATCH" == "true" ]]; then
+              cmu_FIG
+              unset cmu_PKG_ARR[$cmu_RM_INPUT]
+              cmu_PKG_RM_MATCH=false
+              continue
+            else
+              cmu_FIG
+              echo "[!] Not an entry!"
+              sleep 1
+              continue
+            fi
+          done
+          ;;
+        ">")
+          clear
+          cmu_FIG
+          if ! [[ -n "${cmu_PKG_ARR[@]}" ]]; then
+            echo -e "\n[!] No packages placed"
+            sleep 1
+            continue
+          fi
+          echo -e "[+] Submitted :\n "${cmu_PKG_ARR[@]}""
+          case $cmu_PKG_MODE in
+          "INSTALL")
+            sudo pacman -S "${cmu_PKG_ARR[@]}"
+            cmu_code=$?
+            if [[ "$cmu_code" -gt 0 ]]; then
+              echo -e "\n[!] Installation Failed\n[!] Manual intervention required"
+              sleep 1
+              exit 0
+            else
+              echo -e "\n[!] Installation Successful"
+              sleep 1
+              exit 0
+            fi
+            ;;
+          "UNINSTALL")
+            sudo pacman -Rns "${cmu_PKG_ARR[@]}"
+            cmu_code=$?
+            if [[ "$cmu_code" -gt 0 ]]; then
+              echo -e "\n[!] Uninstallation Failed\n[!] Manual intervention required"
+              sleep 1
+              exit 1
+            else
+              echo -e "\n[!] Uninstallation Successful"
+              sleep 1
+              exit 0
+            fi
+            ;;
+          "UPGRADE")
+            sudo pacman -Syu "${cmu_PKG_ARR[@]}"
+            cmu_code=$?
+            if [[ "$cmu_code" -gt 0 ]]; then
+              echo -e "\n[!] Upgrade Failed\n[!] Manual intervention required"
+              sleep 2
+              exit 1
+            else
+              echo -e "\n[!] Upgrade Successful"
+              sleep 1
+              exit 0
+            fi
+            ;;
+          esac
+          ;;
+        esac
+      done
+      ;;
+    YAY)
+      while true; do
+        clear
+        cmu_FIG
+        if ! [[ -n ${cmu_PKG_ARR[@]} ]]; then
+          echo -e "[!] Enter nothing to quit\n[S] - : Remove an entry\n[S] > : Submit\n"
+        else
+          echo -e "[+] Package list\n${cmu_PKG_ARR[@]}\n\n[!] Enter nothing to quit\n[S] - : Remove an entry\n[S] > : Submit\n"
+        fi
+        read -p "[+] " cmu_YAY_INPUT
+        if ! [[ -n $cmu_YAY_INPUT ]]; then
+          exit 0
+        fi
+        if ! [[ "$cmu_YAY_INPUT" = "-" ]] && ! [[ "$cmu_YAY_INPUT" = ">" ]]; then
+          case $cmu_PKG_MODE in
+          INSTALL)
+            yay -Si $cmu_PAC_INPUT >/dev/null 2>&1
+            a=$?
+            ;;
+          UNINSTALL)
+            yay -Q $cmu_PAC_INPUT >/dev/null 2>&1
+            a=$?
+            ;;
+          esac
+          clear
+          cmu_FIG
+          if [[ $a -gt 0 ]]; then
+            echo "[!] Package does not exist."
+            sleep 1
+            continue
+          else
+            cmu_PKG_ARR[$cmu_YAY_INPUT]=$cmu_YAY_INPUT
+            printf '%s\n' ${!cmu_PKG_ARR[@]}
+            continue
+          fi
+        fi
+        case "$cmu_YAY_INPUT" in
+        "-")
+          while [[ "$cmu_YAY_INPUT" == "-" ]]; do
+            clear
+            cmu_FIG
+            if ! [[ -n ${cmu_PKG_ARR[@]} ]]; then
+              echo -e "[!] Enter nothing to quit\n[S] + : Add an entry\n"
+            else
+              echo -e "[+] Package list\n${cmu_PKG_ARR[@]}\n\n[!] Enter nothing to quit\n"
+            fi
+            read -p "[-] " cmu_RM_INPUT
+            if ! [[ -n "$cmu_RM_INPUT" ]] || [[ "$cmu_RM_INPUT" == "+" ]]; then
+              break
+            fi
+            clear
+            for cmu_PKG_CHECK in ${cmu_PKG_ARR[@]}; do
+              if [[ "$cmu_PKG_CHECK" == "$cmu_RM_INPUT" ]]; then
+                cmu_PKG_RM_MATCH=true
+              fi
+            done
+            if [[ "$cmu_PKG_RM_MATCH" == "true" ]]; then
+              cmu_FIG
+              unset cmu_PKG_ARR[$cmu_RM_INPUT]
+              cmu_PKG_RM_MATCH=false
+              continue
+            else
+              cmu_FIG
+              echo "[!] Not an entry!"
+              sleep 1
+              continue
+            fi
+          done
+          ;;
+        ">")
+          clear
+          cmu_FIG
+          if ! [[ -n "${cmu_PKG_ARR[@]}" ]]; then
+            echo -e "\n[!] No packages to install"
+            sleep 1
+            continue
+          fi
+          echo -e "[+] Installing :\n "${cmu_PKG_ARR[@]}""
+          case $cmu_PKG_MODE in
+          "INSTALL")
+            yay -S "${cmu_PKG_ARR[@]}"
+            cmu_code=$?
+            if [[ "$cmu_code" -gt 0 ]]; then
+              echo -e "\n[!] Installation Failed\n[!] Manual intervention required"
+              sleep 1
+              exit 0
+            else
+              echo -e "\n[!] Installation Successful"
+              sleep 1
+              exit 0
+            fi
+            ;;
+          "UNINSTALL")
+            yay -Rns "${cmu_PKG_ARR[@]}"
+            cmu_code=$?
+            if [[ "$cmu_code" -gt 0 ]]; then
+              echo -e "\n[!] Uninstallation Failed\n[!] Manual intervention required"
+              sleep 1
+              exit 1
+            else
+              echo -e "\n[!] Uninstallation Successful"
+              sleep 1
+              exit 0
+            fi
+            ;;
+          "UPGRADE")
+            yay -Syu "${cmu_PKG_ARR[@]}"
+            cmu_code=$?
+            if [[ "$cmu_code" -gt 0 ]]; then
+              echo -e "\n[!] Upgrade Failed\n[!] Manual intervention required"
+              sleep 2
+              exit 1
+            else
+              echo -e "\n[!] Upgrade Successful"
+              sleep 1
+              exit 0
+            fi
+            ;;
+          esac
+          ;;
+        esac
+      done
+      ;;
+    FLATPAK)
+      ;;
+    esac
+  }
+  export -f cmu_PKG_EXEC
+  echo $?
+  case $cmu_match_SEL in
+  "[p] Packages")
+    $cmu_KITTY bash -c "cmu_PKG_EXEC"
+    exit 0
+    ;;
+  "[c] Theming")
+    exit 0
+    ;;
+  "[c] Wallpaper")
+    exit 0
+    ;;
+  esac
+}
+
+cmu_EXEC_ROOT() {
+  case $cmu_match_SEL in
+  "[<] Return")
+    match_SEL=
+    cmu_RETURN="true"
+    cmu_SWITCH="false"
+    ;;
+    #-------------------con_cmu_Settings--------#
+  "[c] Add")
+    match_SEL=
+    cmu_MODE="ADD"
+    sh_NAVI ADD
+    exit 0
+    ;;
+  "[c] Edit")
+    sh_NAVI
+    $cmu_KITTY --execute nvim "$sh_match_MATCH"
+    match_SEL=
+    exit 0
+    ;;
+  "[c] Remove")
+    match_SEL= cmu_MODE="REMOVE"
+    sh_NAVI
+    exit 0
+    ;;
+  "[c] Rename")
+    match_SEL=
+    cmu_MODE="RENAME"
+    sh_NAVI
+    exit 0
+    ;;
+  "[c] Root")
+    match_SEL=
+    $cmu_KITTY --directory=/home/hibi/Dotfiles/Scripts/menu/
+    exit 0
+    ;;
+    #-------------------con_cmu_System--------#
+  "[p] Packages" | "[t] Theming" | "[w] Wallpaper")
+    match_SEL=
+    cmu_SYSTEM
+    exit 0
+    ;;
+    #-------------------con_cmu_Power--------#
+  "[c] Poweroff")
+    match_SEL=
+    poweroff
+    ;;
+  "[c] Reboot")
+    match_SEL=
+    reboot
+    ;;
+  "[c] Exit")
+    match_SEL=
+    pkill $XDG_CURRENT_SESSION # I do not know if this works gracefully.
+    ;;
+  esac
+}
+
+# This is used to activate entry specific functions without informationing
+# the shared navigation function. Modes are provided in $cmu_EXEC_ROOT.
+cmu_MODE_EXEC() {
+  cmu_COMFS=("[<] Return"
+    "[+] Yes"
+    "[v] No")
+
+  if ! [[ "$cmu_match_SEL" == "[c] Edit" ]]; then
+    cmu_COMF_OUT=$(printf '%s\n' "${cmu_COMFS[@]}" | $sh_CMD --hide-prompt --mesg="$cmu_MODE_ACTIVE" -w 14 -l 3)
+    echo ">> DEBUG_ADD_COMF : $cmu_COMF_OUT"
+  else
+    true
+  fi
+  case "$cmu_MODE_ACTIVE" in
+  ADD)
+    case "$cmu_COMF_OUT" in
+    "[<] Return")
+      match_SEL=
+      cmu_RETURN="true"
+      cmu_SWITCH="false"
+      ;;
+    "[+] Yes")
+      cmu_ADD_MENUFILE=("[<] Return"
+        "[c] Menu"
+        "[c] Entry")
+      cmu_ADD_SEL=$(printf '%s\n' "${cmu_ADD_MENUFILE[@]}" | $sh_CMD --hide-prompt --mesg="$cmu_MODE_ACTIVE" -w 14 -l 3)
+      case "$cmu_ADD_SEL" in
+      "[<] Return")
+        match_SEL=
+        cmu_RETURN="true"
+        cmu_SWITCH="false"
+        ;;
+      "[c] Menu")
+        while true; do
+          cmu_ADD_NAME=$($sh_CMD --prompt-only=" " --mesg="$cmu_MODE_ACTIVE")
+          if ! [[ -n "$cmu_ADD_NAME" ]]; then
+            echo "!! NO NAME PROVIDED !!"
+            exit 1
+          elif [[ -n "$cmu_ADD_NAME" ]]; then
+            break
+          fi
+        done
+        if [[ "$sh_WORKING_DIR" == "true" ]]; then
+          if [[ -n $sh_match_MATCH ]]; then
+            echo ">> DEBUG_SHARED_match_MATCH is $sh_match_MATCH"
+            mkdir -p "$sh_match_MATCH/$cmu_ADD_NAME"
+          else
+            echo ">> DEBUG_SHARED_match_MATCH is not defined."
+            mkdir -p "/home/hibi/Dotfiles/Scripts/menu/src/$cmu_ADD_NAME"
+          fi
+          sh_WORKING_DIR="false"
+        fi
+        /home/hibi/Dotfiles/Scripts/menu/Main &
+        exit 0
+        ;;
+      "[c] Entry")
+        while true; do
+          cmu_ADD_NAME=$($sh_CMD --prompt-only=" " --mesg="$cmu_MODE_ACTIVE")
+          if ! [[ -n "$cmu_ADD_NAME" ]]; then
+            echo "!! NO NAME PROVIDED !!"
+            exit 1
+          elif [[ -n "$cmu_ADD_NAME" ]]; then
+            break
+          fi
+        done
+        if [[ "$sh_WORKING_DIR" == "true" ]]; then
+          if [[ -n $sh_match_MATCH ]]; then
+            echo ">> DEBUG_SHARED_match_MATCH is $sh_match_MATCH"
+            cp /home/hibi/Dotfiles/Scripts/menu/cmu_src/Template "$sh_match_MATCH/$cmu_ADD_NAME"
+          else
+            echo ">> DEBUG_SHARED_match_MATCH is not defined."
+            cp /home/hibi/Dotfiles/Scripts/menu/cmu_src/Template "/home/hibi/Dotfiles/Scripts/menu/src/$cmu_ADD_NAME"
+          fi
+          sh_WORKING_DIR="false"
+        elif [[ "$sh_WORKING_DIR" == "false" ]]; then
+          cp /home/hibi/Dotfiles/Scripts/menu/cmu_src/Template "$sh_match_MATCH/$cmu_ADD_NAME"
+        fi
+        echo ">> DEBUG_MAKING_ENTRY : $sh_match_MATCH/$cmu_ADD_NAME"
+        $cmu_KITTY --execute nvim "$sh_match_MATCH/$cmu_ADD_NAME" &&
+          /home/hibi/Dotfiles/Scripts/menu/Main &
+        exit 0
+        ;;
+      esac
+      ;;
+    esac
+    ;;
+  REMOVE)
+    case "$cmu_COMF_OUT" in
+    "[<] Return")
+      match_SEL=
+      cmu_RETURN="true"
+      cmu_SWITCH="false"
+      ;;
+    "[+] Yes")
+      echo ">> DEBUG_REMOVING_MENU : $sh_match_MATCH"
+      rm -rf "$sh_match_MATCH"
+      /home/hibi/Dotfiles/Scripts/menu/Main &
+      exit 0
+      ;;
+    esac
+    ;;
+  RENAME)
+    case "$cmu_COMF_OUT" in
+    "[<] Return")
+      match_SEL=
+      cmu_RETURN="true"
+      cmu_SWITCH="false"
+      ;;
+    "[+] Yes")
+      while true; do
+        cmu_RENAME_NAME=$($sh_CMD --prompt-only=" " --mesg="$cmu_MODE_ACTIVE")
+        if ! [[ -n "$cmu_RENAME_NAME" ]]; then
+          echo "!! NO NAME PROVIDED !!"
+          exit 1
+        elif [[ -n "$cmu_RENAME_NAME" ]]; then
+          break
+        fi
+      done
+      echo ">> DEBUG_RENAMING : $sh_match_MATCH to "$(dirname $sh_match_MATCH)/$cmu_RENAME_NAME""
+      mv "$sh_match_MATCH" "$(dirname $sh_match_MATCH)/$cmu_RENAME_NAME"
+      /home/hibi/Dotfiles/Scripts/menu/Main &
+      exit 0
+      ;;
+    esac
+    ;;
+  esac
 }
 
 con_cmu_Settings() {
@@ -345,7 +1025,6 @@ con_cmu_Settings() {
       "[c] Add"
       "[c] Edit"
       "[c] Remove"
-      "[c] Move"
       "[c] Rename"
       "[c] Root")
     cmu_Settings_SEL=()
@@ -353,15 +1032,9 @@ con_cmu_Settings() {
       cmu_Settings_SEL+=("$setting")
       echo "ADDED : $setting"
     done
-    match_SEL="$(printf '%s\n' "${cmu_Settings[@]}" | $sh_CMD $cmu_CMD -l 7)"
+    cmu_match_SEL="$(printf '%s\n' "${cmu_Settings[@]}" | $sh_CMD $cmu_CMD -l 6)"
     cmu_NULL
-    case $match_SEL in
-    "[<] Return")
-      match_SEL=
-      cmu_RETURN="true"
-      cmu_SWITCH="false"
-      ;;
-    esac
+    echo ">> DEBUG_CMU_MATCH_SEL : $cmu_match_SEL"
   fi
 }
 
@@ -382,28 +1055,21 @@ con_cmu_Settings() {
 # |  > github repo
 # | Wallpaper / Theme
 con_cmu_System() {
-  if [[ "$match_SEL" == "[!] System" ]]; then
+  if [[ "$match_SEL" == "[c] System" ]]; then
     cmu_System=("[<] Return"
-      "[c] Packages"
-      "[c] Theming"
-      "[c] Wallpaper"
+      "[p] Packages"
+      "[t] Theming"
+      "[w] Wallpaper"
     )
     cmu_System_SEL=()
     for system in "${cmu_System[@]}"; do
       cmu_System_SEL+=("$system")
       echo "ADDED : $system"
     done
-    match_SEL="$(printf '%s\n' "${cmu_System[@]}" | $sh_CMD $cmu_CMD -l 7)"
+    cmu_match_SEL="$(printf '%s\n' "${cmu_System[@]}" | $sh_CMD $cmu_CMD -l 4)"
     cmu_NULL
-    case $match_SEL in
-    "[<] Return")
-      match_SEL=
-      cmu_RETURN="true"
-      cmu_SWITCH="false"
-      ;;
-    esac
+    echo ">> DEBUG_CMU_MATCH_SEL : $cmu_match_SEL"
   fi
-
 }
 
 con_cmu_Power() {
@@ -417,24 +1083,9 @@ con_cmu_Power() {
       cmu_Power_SEL+=("$power")
       echo "ADDED : $power"
     done
-    match_SEL="$(printf '%s\n' "${cmu_Power[@]}" | $sh_CMD $cmu_CMD -l 4)"
+    cmu_match_SEL="$(printf '%s\n' "${cmu_Power[@]}" | $sh_CMD $cmu_CMD -l 4)"
+    echo ">> DEBUG_CMU_MATCH_SEL : $cmu_match_SEL"
     cmu_NULL
-    case $match_SEL in
-    "[<] Return")
-      match_SEL=
-      cmu_RETURN="true"
-      cmu_SWITCH="false"
-      ;;
-    "[c] Poweroff")
-      poweroff
-      ;;
-    "[c] Reboot")
-      reboot
-      ;;
-    "[c] Exit")
-      pkill $XDG_CURRENT_SESSION
-      ;;
-    esac
   fi
 }
 
@@ -446,35 +1097,72 @@ con_cmu_Launcher() {
   fi
 }
 
+sh_EXEC_CENTER() {
+  if [[ "$cmu_SWITCH" == "true" ]]; then
+    con_CMU
+  else
+    sh_EXEC
+  fi
+}
 # Primary functions
 # These are functions that operate on a major, primnary level,
 
 #-----------------------------------------------------------------------------#
 
-sh_NAVI_1() {
-  echo "!! NAVIGATION STAGE 1 !!"
-  sh_FIND_DIR $1
-  sh_SEL
+con_NAVI_1() {
+  echo "!! CONTROLLER NAVIGATION STAGE 1 !!"
+  con_FIND_DIR $1
+  con_SEL
   if [[ -f "$match_MATCH" ]]; then
-    sh_SOURCE
+    con_SOURCE
     exit 0
   fi
   if [[ -d "$match_MATCH" ]]; then
-    sh_CHECK
+    con_CHECK
   fi
 }
 
-sh_NAVI_2() {
+con_NAVI_2() {
   while [[ -n "$match_MATCH" ]]; do
-    echo "!! NAVIGATION STAGE 2 !!"
-    sh_FIND_DIR $1
-    sh_SEL
+    echo "!! CONTROLLER NAVIGATION STAGE 2 !!"
+    con_FIND_DIR $1
+    con_SEL
     if [[ -f "$match_MATCH" ]]; then
-      sh_SOURCE
-      break
+      con_SOURCE
+      exit 0
     fi
     if [[ -d "$match_MATCH" ]]; then
-      sh_CHECK
+      con_CHECK
+    fi
+  done
+}
+
+con_NAVI() {
+  while true; do
+    con_NAVI_1 1
+    while [[ $cmu_RETURN == "false" ]]; do
+      if [[ "$cmu_SWITCH" == "true" ]]; then
+        echo "!! PATH 1.0 !!"
+        echo "!! cmu_SWITCH = TRUE !!"
+        sh_EXEC_CENTER
+        if [[ $cmu_RETURN == "true" ]] && [[ $cmu_SWITCH == "false" ]]; then
+          echo "!! PATH 1.1 !!"
+          /home/hibi/Dotfiles/Scripts/menu/Main &
+          exit 0
+        fi
+      elif [[ "$cmu_SWITCH" == "false" ]]; then
+        echo "!! PATH 1.2 !!"
+        echo "!! BREAKING !!"
+        break
+      fi
+    done
+    if [[ $con_NAVI_EXTERNAL == EXTERNAL ]]; then
+      con_NAVI_1 2
+    fi
+    if [[ "$cmu_SWITCH" == "false" ]]; then
+      echo "!! PATH 2.0 !!"
+      echo "!! cmu_SWITCH = FALSE !!"
+      con_NAVI_2 3
     fi
   done
 }
@@ -484,33 +1172,52 @@ con_CMU() {
   con_cmu_System
   con_cmu_Launcher
   con_cmu_Power
+  cmu_EXEC_ROOT
 }
 
-#-----------------------------------------------------------------------------#
+# The shared navigation behaves more like a plain selector,
+# where the selection is $match_MATCH.
 
-#-------------Execution------------#
+sh_NAVI_1() {
+  echo "!! SHARED NAVIGATION STAGE 1 !!"
+  cmu_MODE_CHECK
+  sh_FIND_DIR $1 ${2-}
+  sh_SEL
+  cmu_MODE_EXEC
+}
 
-while true; do
-  sh_NAVI_1 1
-  while [[ $cmu_RETURN == "false" ]]; do
-    if [[ "$cmu_SWITCH" == "true" ]]; then
-      echo "!! PATH 1.0 !!"
-      echo "!! cmu_SWITCH = TRUE !!"
-      con_CMU
-      if [[ $cmu_RETURN == "true" ]] && [[ $cmu_SWITCH == "false" ]]; then
-        echo "!! PATH 1.1 !!"
-        /home/hibi/Dotfiles/Scripts/menu/Main &
-        exit 0
-      fi
-    elif [[ "$cmu_SWITCH" == "false" ]]; then
-      echo "!! PATH 1.2 !!"
-      echo "!! BREAKING !!"
-      break
+sh_NAVI_2() {
+  echo "!! SHARED NAVIGATION STAGE 2 !!"
+  cmu_MODE_CHECK
+  sh_FIND_DIR $1 ${2-}
+  sh_SEL
+  cmu_MODE_EXEC
+}
+
+sh_NAVI() {
+  sh_NAVI_1 1 ${1-}
+  if [[ -f "$sh_match_MATCH" ]]; then
+    return
+  fi
+  if [[ -d "$sh_match_MATCH" ]]; then
+    sh_CHECK
+  fi
+  if [[ $cmu_RETURN == "true" ]]; then
+    echo "!! PATH 1.1 !!"
+    /home/hibi/Dotfiles/Scripts/menu/Main &
+    exit 0
+  fi
+
+  while [[ -n "$sh_match_MATCH" ]]; do
+    sh_NAVI_2 2 ${1-}
+    if [[ -f "$sh_match_MATCH" ]]; then
+      return
+    fi
+    if [[ -d "$sh_match_MATCH" ]]; then
+      sh_CHECK
     fi
   done
-  if [[ "$cmu_SWITCH" == "false" ]]; then
-    echo "!! PATH 2.0 !!"
-    echo "!! cmu_SWITCH = FALSE !!"
-    sh_NAVI_2 2
-  fi
-done
+}
+#-----------------------------------------------------------------------------#
+
+con_NAVI
