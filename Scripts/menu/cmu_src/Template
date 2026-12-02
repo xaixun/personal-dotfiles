@@ -8,11 +8,10 @@
 #                                      TEMPLATE                                     #
 #-----------------------------------------------------------------------------------#
 
-#                 This is the template file for every new added menu.
-#                 This file will be sourced by the main script. So it
-#                 is encouraged to use the same functions in the main
-#                 script (if applicable to this entry.)
+#                  1) Only use elements that are indexed with sh_*.
+#                  2) Only pass con_* elements if you wish to have
+#                     the main controller to manage those elements.
 
-#-----------------------------------------------------------------------------------#
-#                                        END                                        #
-#-----------------------------------------------------------------------------------#
+# con_TMPS+={
+#
+# }

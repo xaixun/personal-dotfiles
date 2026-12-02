@@ -1,0 +1,6 @@
+ls -l
+sudo pacman -Syu
+man nvim
+tldr pacman
+find 
+yay -Syu
