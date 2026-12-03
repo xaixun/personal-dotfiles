@@ -11,7 +11,8 @@
 #                  1) Only use elements that are indexed with sh_*.
 #                  2) Only pass con_* elements if you wish to have
 #                     the main controller to manage those elements.
-
-# con_TMPS+={
+# Menu Keyword:
 #
-# }
+# sh_TMPS=()
+#
+# )

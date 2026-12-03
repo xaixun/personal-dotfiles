@@ -120,12 +120,9 @@
 #                                        END                                        #
 #-----------------------------------------------------------------------------------#
 
-#----------Cleanup-on-Exit---------#
-
 trap con_sh_CLEANUP EXIT
+trap con_sh_CLEANUP INT
 trap 'exit 130' INT
-
-#---------Initial-Variables--------#
 
 # this prevents the for loops to return *
 # to be honest I really like this feature!
@@ -146,11 +143,14 @@ echo ">> DEBUG_TEMPORARY FILES <<"
 echo ${con_sh_TMP[@]}
 # Note:
 # This is how you add elements to an array:
-# array+=("whatever this is"
-#         "whatever that is")
+# array+=(
+#   "whatever this is"
+#   "whatever that is"
+#)
 
 # Directories
-sh_ROOTDIR="/home/hibi/Dotfiles/Scripts/menu2"
+sh_ROOTDIR="/home/hibi/Dotfiles/Scripts/menu/src/*"
+sh_ROOTDIR_FIND="/home/hibi/Dotfiles/Scripts/menu/src/"
 echo ">> DEBUG_sh_ROOTDIR : $sh_ROOTDIR"
 
 # Menu modules
@@ -191,6 +191,8 @@ con_sh_CLEANUP() {
   rm -f "${sh_TMP[@]}"
   echo -e ">> CHECKING TMP FOLDER <<\n\n$(ls /tmp/)"
 }
+
+#-----------------------------------------------------------------------------#
 
 con_FIND_DIR() {
 
@@ -246,6 +248,8 @@ con_FIND_DIR() {
   echo ">> DEBUG_LINE : $sh_LINE"
 }
 
+#-----------------------------------------------------------------------------#
+
 con_SEL() {
   con_CMD="--hide-prompt --mesg="Menu" -w 14 -l $sh_LINE"
   echo "!! SELECTING !!"
@@ -273,9 +277,11 @@ con_SEL() {
       return
     fi
   done
-  match_MATCH=$(find /home/hibi/Dotfiles/Scripts/menu/src/ -name "$match_SEL" -print -quit)
+  match_MATCH=$(find $sh_ROOTDIR -name "$match_SEL" -print -quit)
   echo ">> DEBUG_match_MATCH : $match_MATCH"
 }
+
+#-----------------------------------------------------------------------------#
 
 con_CHECK() {
   echo "!! CHECKING FILES AND DIRECTORIES !!"
@@ -293,6 +299,8 @@ con_CHECK() {
   fi
 }
 
+#-----------------------------------------------------------------------------#
+
 sh_FIND_DIR() {
   echo "!! FINDING PATHS & STAGING VIRTUAL ENTRY !!"
   unset sh_find_BASE
@@ -302,29 +310,46 @@ sh_FIND_DIR() {
   sh_find_CODES[RETURN]="[<] Return"
 
   if [[ $con_NAVI_RETURN == RETURN ]]; then
-    unset 'sh_find_BASE'
-    unset 'sh_find_CODES'
+    unset sh_find_BASE
+    unset sh_find_CODES
     /home/hibi/Dotfiles/Scripts/menu/Main &
     exit 0
   fi
 
-  if [[ "$2" == "ADD" ]]; then
+  case $2 in
+  ADD)
     sh_find_CODES[WD]="[v] WD"
-  fi
+    ;;
+  IMGVID)
+    imgvid_MENU_IMG_COUNT
+    ;;
+  esac
+
   case ${1:-1} in
   1)
     echo "!! FIND STAGE 1 !!"
-    for x in /home/hibi/Dotfiles/Scripts/menu/src/*; do
+    for x in $sh_ROOTDIR; do
       echo "ADDED : $x"
       sh_find_BASE[$(basename "$x")]=$(basename "$x")
     done
     ;;
   2)
-    echo "!! FIND STAGE 2 !!"
-    for x in "$sh_match_MATCH"/*; do
-      echo "ADDED : $x"
-      sh_find_BASE[$(basename "$x")]=$(basename "$x")
-    done
+    case $2 in
+    IMGVID)
+      echo "!! FIND STAGE 2 !!"
+      for x in "$sh_match_MATCH"/*/; do
+        echo "ADDED : $x"
+        sh_find_BASE[$(basename "$x")]=$(basename "$x")
+      done
+      ;;
+    *)
+      echo "!! FIND STAGE 2 !!"
+      for x in "$sh_match_MATCH"/*; do
+        echo "ADDED : $x"
+        sh_find_BASE[$(basename "$x")]=$(basename "$x")
+      done
+      ;;
+    esac
     ;;
   esac
 
@@ -337,35 +362,50 @@ sh_FIND_DIR() {
   echo ">> DEBUG_LINE : $sh_LINE"
 }
 
+#-----------------------------------------------------------------------------#
+
 # This function selects basenames through fuzzel, then first matches it
 # to cmu_ENTRY.
 sh_SEL() {
+  sh_CMD_MENU="--hide-prompt --mesg="Menu" -w 14 -l $sh_LINE"
+  sh_match_SEL_PREV="$sh_match_SEL"
+  echo "OAWJDOIAWJFOIAWJD $sh_match_SEL_PREV"
   echo "!! SELECTING !!"
-  sh_match_SEL="$(printf '%s\n' "${sh_find_CODES[@]}" "${sh_find_BASE[@]}" | $sh_CMD $con_CMD)"
+  sh_match_SEL="$(printf '%s\n' "${sh_find_CODES[@]}" "${sh_find_BASE[@]}" | $sh_CMD $sh_CMD_MENU)"
   echo ">> DEBUG_SEL : $sh_match_SEL"
 
   if ! [[ -n $sh_match_SEL ]]; then
     echo "!! NO SELECTION !!"
     exit 1
   fi
-  if [[ "$sh_match_SEL" == "[<] Return" ]]; then
+
+  case $sh_match_SEL in
+  "[<] Return")
     con_NAVI_RETURN=RETURN
     echo "!! DEBUG_NAVI_RETURN : TRUE !!"
     return
-  fi
-  if [[ "$sh_match_SEL" == "[v] WD" ]]; then
+    ;;
+  "[v] WD")
     echo "!! DEBUG_WORKING_DIRECTORY : TRUE !!"
     sh_WORKING_DIR="true"
     return
-  fi
+    ;;
+  "[+] Open : $imgvid_FILE_CHECK")
+    imgvid_SEL_CHECK
+    ;;
+  esac
 
-  sh_match_MATCH="$(find /home/hibi/Dotfiles/Scripts/menu/src/ -name "$sh_match_SEL" -print -quit)"
+  sh_match_MATCH="$(find $sh_ROOTDIR_FIND -name "$sh_match_SEL" -print -quit)"
   echo ">> DEBUG_SHARED_match_MATCH : $sh_match_MATCH"
+
+  imgvid_SEL_DIRFILE_CHECK
 }
 
-sh_CHECK() {
-  echo "!! CHECKING FILES AND DIRECTORIES !!"
+#-----------------------------------------------------------------------------#
 
+sh_CHECK() {
+
+  echo "!! CHECKING FILES AND DIRECTORIES !!"
   find "$sh_match_MATCH" -mindepth 1 -maxdepth 1 -print >"$con_sh_TMP1"
   cat "$con_sh_TMP1"
   sh_check_CHECK=$(wc -l <"$con_sh_TMP1")
@@ -378,6 +418,8 @@ sh_CHECK() {
     exit 1
   fi
 }
+
+#-----------------------------------------------------------------------------#
 
 # Entry execution
 
@@ -393,8 +435,28 @@ sh_SOURCE() {
   exit 0
 }
 
+sh_EXEC() {
+  echo "!! SHARED EXECUTION !!"
+  exit 0
+}
+
+sh_EXEC_CENTER() {
+  if [[ "$cmu_SWITCH" == "true" ]]; then
+    con_CMU
+  else
+    sh_EXEC
+  fi
+}
+
 # CMU functions
 # Note: When returning, always clear $match_SEL.
+
+con_CMU() {
+  con_cmu_UTILITIES
+  cmu_EXEC_ROOT
+}
+
+# This is here for future sourced relations!
 
 cmu_NULL() {
   if ! [[ -n $cmu_match_SEL ]]; then
@@ -404,9 +466,11 @@ cmu_NULL() {
 }
 
 cmu_MODE_CHECK() {
-  cmu_MODES=("REMOVE"
+  cmu_MODES=(
+    "REMOVE"
     "ADD"
-    "RENAME")
+    "RENAME"
+  )
   for cmu_CHECK in "${cmu_MODES[@]}"; do
     if [[ "$cmu_CHECK" == "$cmu_MODE" ]]; then
       echo ">> DEBUG_CMU_MODE : $cmu_CHECK"
@@ -417,12 +481,14 @@ cmu_MODE_CHECK() {
 
 cmu_EXEC_ROOT() {
   case $cmu_match_SEL in
+
+  #-----------------------------------------------------------------------------#
+
   "[<] Return")
     match_SEL=
     cmu_RETURN="true"
     cmu_SWITCH="false"
     ;;
-    #-------------------con_cmu_Settings--------#
   "[+] Add")
     match_SEL=
     cmu_MODE="ADD"
@@ -451,7 +517,9 @@ cmu_EXEC_ROOT() {
     $cmu_KITTY --directory=/home/hibi/Dotfiles/Scripts/menu/
     exit 0
     ;;
-    #-------------------con_cmu_System--------#
+
+    #-----------------------------------------------------------------------------#
+
   "[p] Packages" | "[t] Theming")
     match_SEL=
     cmu_SYSTEM
@@ -462,7 +530,9 @@ cmu_EXEC_ROOT() {
     $cmu_KITTY --execute wiremix
     exit 0
     ;;
-    #-------------------con_cmu_Power--------#
+
+    #-----------------------------------------------------------------------------#
+
   "[c] Poweroff")
     match_SEL=
     poweroff
@@ -475,11 +545,17 @@ cmu_EXEC_ROOT() {
     match_SEL=
     killall $XDG_CURRENT_SESSION # I do not know if this works gracefully.
     ;;
+
+    #-----------------------------------------------------------------------------#
+
   esac
 }
 
 con_cmu_UTILITIES() {
   case "$match_SEL" in
+
+  #-----------------------------------------------------------------------------#
+
   "[c] Settings")
     cmu_Settings=(
       "[<] Return"
@@ -499,6 +575,8 @@ con_cmu_UTILITIES() {
     echo ">> DEBUG_CMU_MATCH_SEL : $cmu_match_SEL"
     ;;
 
+    #-----------------------------------------------------------------------------#
+
   "[c] System")
     cmu_System=(
       "[<] Return"
@@ -515,6 +593,8 @@ con_cmu_UTILITIES() {
     cmu_NULL
     echo ">> DEBUG_CMU_MATCH_SEL : $cmu_match_SEL"
     ;;
+
+    #-----------------------------------------------------------------------------#
 
   "[c] Power")
     cmu_Power=(
@@ -533,11 +613,15 @@ con_cmu_UTILITIES() {
     cmu_NULL
     ;;
 
+    #-----------------------------------------------------------------------------#
+
   "[c] Launcher")
     echo "!! CMU_LAUNCHER !!"
-    fuzzel --hide-prompt --mesg=Launcher &
+    fuzzel --hide-prompt --mesg=" " -w 15 -l 7 &
     exit 0
     ;;
+
+    #-----------------------------------------------------------------------------#
 
   "[c] Command")
     echo "!! CMU_CMD !!"
@@ -552,12 +636,17 @@ con_cmu_UTILITIES() {
     fi
     exit 0
     ;;
+
+    #-----------------------------------------------------------------------------#
   esac
 }
 
 # This is used to activate entry specific functions without informationing
 # the shared navigation function. Modes are provided in $cmu_EXEC_ROOT.
 cmu_MODE_EXEC() {
+  if ! [[ -n $cmu_MODE_ACTIVE ]]; then
+    return
+  fi
   if [[ "$sh_match_SEL" = "[<] Return" ]]; then
     match_SEL=
     cmu_RETURN="true"
@@ -566,22 +655,21 @@ cmu_MODE_EXEC() {
     exit 0
   fi
 
-  cmu_COMFS=("[<] Return"
-    "[+] Yes"
-    "[v] No")
-
-  if ! [[ "$cmu_match_SEL" == "[e] Edit" ]]; then
-    cmu_COMF_OUT=$(printf '%s\n' "${cmu_COMFS[@]}" | $sh_CMD --hide-prompt --mesg="$cmu_MODE_ACTIVE" -w 14 -l 3)
-    echo ">> DEBUG_ADD_COMF : $cmu_COMF_OUT"
-  else
-    true
-  fi
-
   case "$cmu_MODE_ACTIVE" in
 
   #----------------------------------------------------------------------------------------------#
 
   ADD)
+    cmu_COMFS=("[<] Return"
+      "[+] Yes"
+      "[v] No")
+
+    if ! [[ "$cmu_match_SEL" == "[e] Edit" ]]; then
+      cmu_COMF_OUT=$(printf '%s\n' "${cmu_COMFS[@]}" | $sh_CMD --hide-prompt --mesg="$cmu_MODE_ACTIVE" -w 14 -l 3)
+      echo ">> DEBUG_ADD_COMF : $cmu_COMF_OUT"
+    else
+      true
+    fi
     case "$cmu_COMF_OUT" in
     "[<] Return")
       match_SEL=
@@ -660,6 +748,17 @@ cmu_MODE_EXEC() {
     #----------------------------------------------------------------------------------------------#
 
   REMOVE)
+    cmu_COMFS=("[<] Return"
+      "[+] Yes"
+      "[v] No")
+
+    if ! [[ "$cmu_match_SEL" == "[e] Edit" ]]; then
+      cmu_COMF_OUT=$(printf '%s\n' "${cmu_COMFS[@]}" | $sh_CMD --hide-prompt --mesg="$cmu_MODE_ACTIVE" -w 14 -l 3)
+      echo ">> DEBUG_ADD_COMF : $cmu_COMF_OUT"
+    else
+      true
+    fi
+
     case "$cmu_COMF_OUT" in
     "[<] Return")
       match_SEL=
@@ -678,6 +777,17 @@ cmu_MODE_EXEC() {
     #----------------------------------------------------------------------------------------------#
 
   RENAME)
+    cmu_COMFS=("[<] Return"
+      "[+] Yes"
+      "[v] No")
+
+    if ! [[ "$cmu_match_SEL" == "[e] Edit" ]]; then
+      cmu_COMF_OUT=$(printf '%s\n' "${cmu_COMFS[@]}" | $sh_CMD --hide-prompt --mesg="$cmu_MODE_ACTIVE" -w 14 -l 3)
+      echo ">> DEBUG_ADD_COMF : $cmu_COMF_OUT"
+    else
+      true
+    fi
+
     case "$cmu_COMF_OUT" in
     "[<] Return")
       match_SEL=
@@ -1136,29 +1246,9 @@ cmu_SYSTEM() {
   esac
 }
 
-con_CMU() {
-  con_cmu_UTILITIES
-  cmu_EXEC_ROOT
-}
-
-# This is here for future sourced relations!
-
-sh_EXEC() {
-  echo "!! SHARED EXECUTION !!"
-  exit 0
-}
-
-sh_EXEC_CENTER() {
-  if [[ "$cmu_SWITCH" == "true" ]]; then
-    con_CMU
-  else
-    sh_EXEC
-  fi
-}
-
 #-----------------------------------------------------------------------------#
 
-con_NAVI() {
+con_NAVI_MAIN() {
   # This is the main script
   con_NAVI_1() {
     echo "!! CONTROLLER NAVIGATION STAGE 1 !!"
@@ -1194,7 +1284,7 @@ con_NAVI() {
       if [[ "$cmu_SWITCH" == "true" ]]; then
         echo "!! PATH 1.0 !!"
         echo "!! cmu_SWITCH = TRUE !!"
-        sh_EXEC_CENTER
+        con_CMU
         if [[ "$cmu_RETURN" == "true" ]] && [[ "$cmu_SWITCH" == "false" ]]; then
           echo "!! PATH 1.1 !!"
           /home/hibi/Dotfiles/Scripts/menu/Main &
@@ -1223,15 +1313,6 @@ con_NAVI() {
 # unlike the main controller.
 
 sh_NAVI_1() {
-  echo "!! SHARED NAVIGATION STAGE 1 !!"
-  cmu_MODE_CHECK
-  sh_FIND_DIR $1 ${2-}
-  sh_SEL
-  cmu_MODE_EXEC
-}
-
-sh_NAVI_2() {
-  echo "!! SHARED NAVIGATION STAGE 2 !!"
   cmu_MODE_CHECK
   sh_FIND_DIR $1 ${2-}
   sh_SEL
@@ -1244,6 +1325,7 @@ sh_NAVI() {
     return
   fi
   if [[ -d "$sh_match_MATCH" ]]; then
+    echo "!! SHARED NAVIGATION STAGE 1 !!"
     sh_CHECK
   fi
   if [[ $cmu_RETURN == "true" ]]; then
@@ -1253,7 +1335,8 @@ sh_NAVI() {
   fi
 
   while [[ -n "$sh_match_MATCH" ]]; do
-    sh_NAVI_2 2 ${1-}
+    echo "!! SHARED NAVIGATION STAGE 2 !!"
+    sh_NAVI_1 2 ${1-}
     if [[ -f "$sh_match_MATCH" ]]; then
       return
     fi
@@ -1265,4 +1348,4 @@ sh_NAVI() {
 
 #-----------------------------------------------------------------------------#
 
-con_NAVI
+con_NAVI_MAIN

@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+
+# ^^^^^^^^^^^^^^^^
+# This is only here
+# for nvim formatting.
+
+#-----------------------------------------------------------------------------------#
+#                                      TEMPLATE                                     #
+#-----------------------------------------------------------------------------------#
+
+#                  1) Only use elements that are indexed with sh_*.
+#                  2) Only pass con_* elements if you wish to have
+#                     the main controller to manage those elements.
+# Menu Keyword: imgvid_*
+#
+
+imgvid_TMP_DIR_FIND=$(mktemp)
+imgvid_TMP_FILE_FIND=$(mktemp)
+sh_TMP+=(
+  "$imgvid_TMP_DIR_FIND"
+  "$imgvid_TMP_FILE_FIND"
+)
+echo "!! TEMPORARY FILES : ${sh_TMP[@]}"
+
+unset sh_ROOTDIR
+unset sh_ROOTDIR_FIND
+sh_ROOTDIR=/home/hibi/Pictures/*
+sh_ROOTDIR_FIND=/home/hibi/Pictures/
+
+# this checks whether there are file in the current directory
+imgvid_MENU_IMG_COUNT() {
+  if ! [[ -n $sh_match_MATCH ]]; then
+    find $sh_ROOTDIR_FIND -mindepth 1 -maxdepth 1 -type f -print >"$imgvid_TMP_FILE_FIND"
+  else
+    find $sh_match_MATCH -mindepth 1 -maxdepth 1 -type f -print >"$imgvid_TMP_FILE_FIND"
+  fi
+  imgvid_FILE_CHECK=$(wc -l <"$imgvid_TMP_FILE_FIND")
+  echo "Files found : $imgvid_FILE_CHECK"
+  if [[ $imgvid_FILE_CHECK -gt 0 ]]; then
+    sh_find_CODES[PWD]="[+] Open : $imgvid_FILE_CHECK"
+  fi
+}
+
+# this checks whether there are directories and files in a selected folder.
+imgvid_SEL_DIRFILE_CHECK() {
+  find $sh_match_MATCH -mindepth 1 -maxdepth 1 -type f -print >"$imgvid_TMP_FILE_FIND"
+  find $sh_match_MATCH -mindepth 1 -maxdepth 1 -type d -print >"$imgvid_TMP_DIR_FIND"
+  imgvid_DIR_CHECK=$(wc -l <"$imgvid_TMP_DIR_FIND")
+  imgvid_FILE_CHECK=$(wc -l <"$imgvid_TMP_FILE_FIND")
+  echo "Directories found : $imgvid_DIR_CHECK"
+  echo "Files found : $imgvid_FILE_CHECK"
+
+  if ! [[ $imgvid_DIR_CHECK -gt 0 ]] && [[ $imgvid_FILE_CHECK -gt 0 ]]; then
+    pqiv -c -i -n --watch-files=on --max-depth=1 --wait-for-images-to-appear --thumbnail-persistence=yes --watch-directories -T imageviewer --auto-montage-mode --thumbnail-size=256x256 "$sh_match_MATCH" >/dev/null 2>&1
+    exit 0
+  elif [[ $imgvid_DIR_CHECK -gt 0 ]] && ! [[ $imgvid_FILE_CHECK -gt 0 ]]; then
+    return
+  elif [[ $imgvid_DIR_CHECK -gt 0 ]] && [[ $imgvid_FILE_CHECK -gt 0 ]]; then
+    return
+  elif ! [[ $imgvid_DIR_CHECK -gt 0 ]] && ! [[ $imgvid_FILE_CHECK -gt 0 ]]; then
+    exit 0
+  fi
+}
+
+# Checks whether OPEN was selected at root or in a different directory
+imgvid_SEL_CHECK() {
+  if ! [[ -n $sh_match_SEL_PREV ]]; then
+    echo meow
+    pqiv -c -i -n --watch-files=on --max-depth=1 --wait-for-images-to-appear --thumbnail-persistence=yes --watch-directories -T imageviewer --auto-montage-mode --thumbnail-size=256x256 "$sh_ROOTDIR_FIND" >/dev/null 2>&1
+    exit 0
+  elif [[ -n $sh_match_SEL ]]; then
+    echo woof
+    sh_match_MATCH="$(find $sh_ROOTDIR_FIND -name "$sh_match_SEL_PREV" -print -quit)"
+    echo $sh_match_MATCH
+    pqiv -c -i -n --watch-files=on --max-depth=1 --wait-for-images-to-appear --thumbnail-persistence=yes --watch-directories -T imageviewer --auto-montage-mode --thumbnail-size=256x256 "$sh_match_MATCH" >/dev/null 2>&1
+    exit 0
+  fi
+}
+
+sh_NAVI IMGVID

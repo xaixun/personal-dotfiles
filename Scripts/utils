@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+
+screenshot() {
+  a=$1
+  DIR=/home/hibi/Pictures/Screenshots/Screenshot_$(date +%Y%m%d%H%M%S).png
+  PICKER="fuzzel --dmenu --hide-prompt --mesg=monitor -w 7 -l 3"
+  case "$a" in
+  "fullscreen")
+    MON=$(wlr-randr | grep -E '^[A-Za-z0-9_-]+' | awk '{ print $1 }' | $PICKER)
+    if ! [[ -n $MON ]]; then
+      echo "Monitor not selected"
+      exit 1
+    else
+      grim -o $MON $DIR
+    fi
+    ;;
+  "fullscreen-copy")
+    MON=$(wlr-randr | grep -E '^[A-Za-z0-9_-]+' | awk '{ print $1 }' | $PICKER)
+    if ! [[ -n $MON ]]; then
+      echo "Monitor not selected"
+      exit 1
+    else
+      grim -o $MON - | wl-copy
+    fi
+    ;;
+  "fullscreen-satty")
+    MON=$(wlr-randr | grep -E '^[A-Za-z0-9_-]+' | awk '{ print $1 }' | $PICKER)
+    if ! [[ -n $MON ]]; then
+      echo "Monitor not selected"
+      exit 1
+    else
+      grim -o $MON - | satty --filename -
+    fi
+    ;;
+  "region")
+    wayfreeze &
+    PID=$!
+    echo $PID
+    sleep .2
+    grim -g "$(slurp)" $DIR
+    kill $PID
+    ;;
+  "region-copy")
+    wayfreeze &
+    PID=$!
+    echo $PID
+    sleep .2
+    grim -g "$(slurp)" - | wl-copy
+    kill $PID
+    ;;
+  "region-satty")
+    wayfreeze &
+    PID=$!
+    echo $PID
+    sleep .2
+    SEL=$(slurp)
+    if ! [[ -n $SEL ]]; then
+      echo "no region selected"
+      exit 0
+    fi
+    grim -g "$SEL" - | satty --filename - &
+    kill $PID
+    ;;
+  esac
+}
+
+git_push() {
+  echo "Updating Github Repo"
+  sleep 1 &&
+    git add . &&
+    git commit -m "new commit" &&
+    git push -u origin main &&
+    echo "done"
+}
+
+case $1 in
+"screenshot")
+  screenshot $2
+  ;;
+"git-push")
+  git_push
+  ;;
+esac
