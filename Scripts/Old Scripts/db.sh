@@ -1,6 +1,6 @@
 #!/usr/bin/bash
-
-case $1 in
+a=$1
+case $a in
 loc)
   locate $2 &&
     sudo updatedb

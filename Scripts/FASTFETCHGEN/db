@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+
+#"format":"\u001b[90;3m              XIVOVU_CONSTRUAL",
+#"format":"\u001b[90;3m  XIVOVU_CONSTRUAL_DOM_1",
+#"format":"\u001b[90;3m  XIVOVU_CONSTRUAL_DOM_2",
+#"format":"\u001b[90;3m  XIVOVU_CONSTRUAL_DOM_3",
+#"format":"\u001b[90;3m  XIVOVU_CONSTRUAL_DOM_4",
+
+CONSTRUAL=(
+  1
+)
+
+CONSTRUAL_DOMAIN_1=(
+  1
+)
+
+CONSTRUAL_DOMAIN_2=(
+  1
+)
+
+CONSTRUAL_DOMAIN_3=(
+  1
+)
+
+CONSTRUAL_DOMAIN_4=(
+  1
+)

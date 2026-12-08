@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+
+# ^^^^^^^^^^^^^^^^
+# This is only here
+# for nvim formatting.
+
+#-----------------------------------------------------------------------------------#
+#                                      TEMPLATE                                     #
+#-----------------------------------------------------------------------------------#
+
+#                  1) Only use elements that are indexed with sh_*.
+#                  2) Only pass con_* elements if you wish to have
+#                     the main controller to manage those elements.
+# Menu Keyword: xaixun_wiki_*
+#
+# sh_TMPS=()
+#
+# )

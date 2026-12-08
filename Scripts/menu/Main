@@ -138,15 +138,15 @@ echo ">> DEBUG_TMP1 : $con_sh_TMP1"
 sh_TMP=(
   "$con_sh_TMP1"
 )
-
-echo ">> DEBUG_TEMPORARY FILES <<"
-echo ${con_sh_TMP[@]}
 # Note:
 # This is how you add elements to an array:
 # array+=(
 #   "whatever this is"
 #   "whatever that is"
 #)
+
+echo ">> DEBUG_TEMPORARY FILES <<"
+echo ${con_sh_TMP[@]}
 
 # Directories
 sh_ROOTDIR="/home/hibi/Dotfiles/Scripts/menu/src/*"

@@ -1,7 +1,9 @@
 # Uncomment this script to enable randomized fastfetch headers
-/home/hibi/Dotfiles/fastfetch/CONFIGGEN.sh
+# /home/hibi/Dotfiles/fastfetch/CONFIGGEN.sh
+#
 # Uncomoment this script to enable randomized fastfetch characters with no system info
-# /home/hibi/Dotfiles/Scripts/chafa.sh
+/home/hibi/Dotfiles/Scripts/chafa.sh
+
 # Uncomoment this to enable figlet
 # figlet XAIXUN
 

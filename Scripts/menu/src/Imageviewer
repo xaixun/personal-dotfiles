@@ -24,7 +24,7 @@ echo "!! TEMPORARY FILES : ${sh_TMP[@]}"
 
 unset sh_ROOTDIR
 unset sh_ROOTDIR_FIND
-sh_ROOTDIR=/home/hibi/Pictures/*
+sh_ROOTDIR=/home/hibi/Pictures/*/
 sh_ROOTDIR_FIND=/home/hibi/Pictures/
 
 # this checks whether there are file in the current directory

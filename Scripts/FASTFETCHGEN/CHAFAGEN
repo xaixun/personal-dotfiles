@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+#-------------------------------------------------------------------#
+#                      FASTFETCH RANDOM GEN START                   #
+#-------------------------------------------------------------------#
+
+shopt -s nullglob
+trap 'rm $FASTFETCH_TMP' EXIT
+
+FASTFETCH_TMP=$(mktemp -p /home/hibi/Dotfiles/Scripts/FASTFETCHGEN/)
+FASTFETCH_CONFIG=/home/hibi/.config/fastfetch/config.jsonc
+#echo $FASTFETCH_TMP
+
+for x in /home/hibi/Dotfiles/Scripts/FASTFETCHGEN/ASSETS/*/; do
+  #echo "ADDED : $x"
+  DIR+=("$x")
+done
+for y in ${!DIR[@]}; do
+  #echo "ADDED : $y"
+  MAXNUM+=("$y")
+done
+
+MAX=${MAXNUM[-1]}
+MIN=0
+DIRNUM=$((SRANDOM % (MAX - MIN + 1) + MIN))
+echo $DIRNUM
+source ${DIR[$DIRNUM]}/DATABASE
+
+for x in ${DIR[$DIRNUM]}IMAGES/*; do
+  #echo "ADDED : $x"
+  FASTFETCH_IMAGES+=("$x")
+done
+for y in ${!FASTFETCH_IMAGES[@]}; do
+  #echo "ADDED : $y"
+  MAXIMG+=("$y")
+done
+
+MAX=${MAXIMG[-1]}
+MIN=0
+NUM=$((SRANDOM % (MAX - MIN + 1) + MIN))
+chafa --align top,left --scale 0.6 "${FASTFETCH_IMAGES[$NUM]}"
