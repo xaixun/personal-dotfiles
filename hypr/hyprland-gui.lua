@@ -1,0 +1,1 @@
+/home/hibi/.config/hypr/hyprmod/profiles/868d73f59627/hyprland-gui.lua

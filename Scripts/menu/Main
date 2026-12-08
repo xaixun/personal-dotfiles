@@ -154,9 +154,12 @@ sh_ROOTDIR_FIND="/home/hibi/Dotfiles/Scripts/menu/src/"
 echo ">> DEBUG_sh_ROOTDIR : $sh_ROOTDIR"
 
 # Menu modules
-sh_CMD="fuzzel --dmenu"                                 # Command center root
+sh_CMD="fuzzel --dmenu" # Command center root
+#sh_CMD="tofi"
 con_CMD="--hide-prompt --mesg="Menu" -w 14 -l $sh_LINE" # Main command center menu interface
 cmu_CMD="--hide-prompt --mesg="CMU" -w 14"              # Main command center menu interface
+#con_CMD=""
+#cmu_CMD=""
 
 # (cmu_*) Core Management Utility Modules (These are to be populated as development continues)
 # To add new entries cmu entries, append them as an element in the array, then edit these functions:
@@ -368,6 +371,7 @@ sh_FIND_DIR() {
 # to cmu_ENTRY.
 sh_SEL() {
   sh_CMD_MENU="--hide-prompt --mesg="Menu" -w 14 -l $sh_LINE"
+  sh_CMD_MENU=""
   sh_match_SEL_PREV="$sh_match_SEL"
   echo "OAWJDOIAWJFOIAWJD $sh_match_SEL_PREV"
   echo "!! SELECTING !!"
